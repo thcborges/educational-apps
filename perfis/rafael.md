@@ -32,13 +32,15 @@ Exercício feito em conjunto para aprender a ler, trabalhando palavras em **CAIX
 
 ### 2. Aplicativo atual: Laboratório de Sílabas do Rafael
 
-- **Arquivo:** [`../laborat_rio_de_s_labas_do_rafael.html`](../laborat_rio_de_s_labas_do_rafael.html)
-- **Status:** dominou tudo muito rápido e já esgotou o conteúdo disponível.
+- **Arquivo:** [`../laborat_rio_de_s_labas_do_rafael.html`](../laborat_rio_de_s_labas_do_rafael.html) (apoio em `../assets/rafael_banco_palavras.js` e `../assets/rafael_exercicios.js`)
+- **Status:** expandido com Encontros Consonantais e Arena de 6 exercícios randomizados (+100 desafios combinando palavras do *Dicionário Rafael*, do app e palavras novas semelhantes).
 - **Conteúdos cobertos:**
   - Dígrafos com "H" intrometido (`LH`, `NH`, `CH`) com pares mínimos.
   - Vogal na frente / sílabas travadas (`AR/ER/IR/OR/UR`, `AS/ES/IS/OS/US`, `AN/AM` com regra `M antes de P e B`, `AL/EL/IL/OL/UL`).
   - Super-amigos (`QU`, `R` vs `RR`, `S` vs `SS`).
-  - Desafio de completar sílaba (14 palavras) e oficina livre pai e filho com caderno de descobertas em `localStorage`.
+  - Encontros consonantais (`BR/CR/DR/FR/GR/PR/TR/VR` e `BL/CL/FL/GL/PL`) com máquina "coloca e tira o R/L" e galeria de palavras conhecidas e novas.
+  - **Arena de Exercícios** com sorteio randomizado sem repetição (`ShuffledDeck`), filtros por categoria e 3 níveis de apoio (*Explorador*, *Aventureiro*, *Mestre*): *Sílaba que Falta*, *Duelo dos Sons*, *Detetive de Palavras*, *Monta-Palavras por Sílabas*, *Fábrica de Escrita* (teclado virtual + físico por sílaba) e *Qual Palavra Eu Li?* (leitura pura → imagem).
+  - Oficina livre pai e filho com caderno de descobertas e estrelas em `localStorage`.
 
 ## Universo de Interesses (para contextualizar palavras e temas)
 
@@ -65,4 +67,5 @@ Exercício feito em conjunto para aprender a ler, trabalhando palavras em **CAIX
 
 ## Histórico de Evolução
 
-- **2026-12-21:** Perfil criado. Transição de silábica com valor sonoro para silábico-alfabética (avaliação da professora). Dicionário pai e filho concluído como base de leitura e conteúdo atual do Laboratório de Sílabas totalmente dominado.
+- **2026-12-21:** Perfil criado. Transição de silábica com valor sonoro para silábico-alfabética (avaliação da professora). Dicionário pai e filho concluído como base de leitura e conteúdo inicial do Laboratório de Sílabas totalmente dominado.
+- **2026-12-21 (expansão):** Laboratório de Sílabas expandido com o módulo de **Encontros Consonantais** (`BR..VR` e `BL..PL`) e a **Arena de Exercícios** com 6 mecânicas randomizadas sem repetição (banco com palavras conhecidas do Dicionário Rafael + palavras novas semelhantes), filtros por categoria e 3 níveis de apoio (*Explorador*, *Aventureiro*, *Mestre*).
