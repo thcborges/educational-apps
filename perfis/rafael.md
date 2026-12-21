@@ -42,6 +42,12 @@ Exercício feito em conjunto para aprender a ler, trabalhando palavras em **CAIX
   - **Arena de Exercícios** com sorteio randomizado sem repetição (`ShuffledDeck`), filtros por categoria e 3 níveis de apoio (*Explorador*, *Aventureiro*, *Mestre*): *Sílaba que Falta*, *Duelo dos Sons*, *Detetive de Palavras*, *Monta-Palavras por Sílabas*, *Fábrica de Escrita* (teclado virtual + físico por sílaba) e *Qual Palavra Eu Li?* (leitura pura → imagem).
   - Oficina livre pai e filho com caderno de descobertas e estrelas em `localStorage`.
 
+### 3. Aplicativo atual: Máquina das Letras Minúsculas do Rafael
+
+- **Arquivo:** [`../maquina_das_letras_minusculas_do_rafael.html`](../maquina_das_letras_minusculas_do_rafael.html) (apoio em `../assets/rafael_minusculas.js` e banco `../assets/rafael_banco_palavras.js`)
+- **Objetivo:** apoiar a transição da leitura/escrita em `CAIXA ALTA` para letras minúsculas, explorando formatos tipográficos diferentes (ex.: `a` de livro vs `ɑ` escolar, `g` de óculos vs anzol, `b/d/p/q` e `I/l`).
+- **Conteúdos cobertos:** Máquina de Transformação Animada em SVG (26 letras `A–Z` com slider manual e câmera lenta), *Guarda-Roupa* com 4 fontes reais (`Andika`, `Merriweather`, `Roboto`, `Fredoka`), *Caça ao Disfarce*, *Par Perfeito* (`A ↔ a`) e *Palavras em Minúscula* (transformador letra a letra + leitura de livro com 120 palavras).
+
 ## Universo de Interesses (para contextualizar palavras e temas)
 
 - **Animais e dinossauros:** dinossauro, tubarão, tigre, zebra, gorila, jacaré, hipopótamo, girafa, tucano, lobo, urso, aranha, minhoca, coelho, dálmata.
@@ -69,3 +75,4 @@ Exercício feito em conjunto para aprender a ler, trabalhando palavras em **CAIX
 
 - **2026-12-21:** Perfil criado. Transição de silábica com valor sonoro para silábico-alfabética (avaliação da professora). Dicionário pai e filho concluído como base de leitura e conteúdo inicial do Laboratório de Sílabas totalmente dominado.
 - **2026-12-21 (expansão):** Laboratório de Sílabas expandido com o módulo de **Encontros Consonantais** (`BR..VR` e `BL..PL`) e a **Arena de Exercícios** com 6 mecânicas randomizadas sem repetição (banco com palavras conhecidas do Dicionário Rafael + palavras novas semelhantes), filtros por categoria e 3 níveis de apoio (*Explorador*, *Aventureiro*, *Mestre*).
+- **2026-12-21 (novo app):** Criada a **Máquina das Letras Minúsculas do Rafael** para trabalhar a transição de `CAIXA ALTA` para minúsculas com morphing vetorial animado SVG, variantes `a/ɑ` e `g` (caderno vs. livro), 4 fontes reais e 3 jogos randomizados.

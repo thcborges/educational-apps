@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MÁQUINA DAS LETRAS MINÚSCULAS DO RAFAEL</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka, Nunito + fontes reais para o Guarda-Roupa (Andika escolar, Merriweather livro, Roboto tela) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400&family=Fredoka:wght@500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Nunito:wght@600;700;800;900&family=Roboto:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #F0F7FF;
+            background-image: radial-gradient(#CBD5E1 1.2px, transparent 1.2px);
+            background-size: 24px 24px;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-kid {
+            font-family: 'Fredoka', sans-serif;
+            letter-spacing: 0.03em;
+        }
+
+        /* Botões táteis 3D */
+        .btn-3d {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16);
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.16);
+        }
+        .btn-3d-amber { box-shadow: 0 5px 0 #B45309; }
+        .btn-3d-amber:active { box-shadow: 0 2px 0 #B45309; }
+        .btn-3d-emerald { box-shadow: 0 5px 0 #047857; }
+        .btn-3d-emerald:active { box-shadow: 0 2px 0 #047857; }
+        .btn-3d-violet { box-shadow: 0 5px 0 #5B21B6; }
+        .btn-3d-violet:active { box-shadow: 0 2px 0 #5B21B6; }
+
+        @keyframes popIn {
+            0% { transform: scale(0.78); opacity: 0; }
+            70% { transform: scale(1.06); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+        .gentle-shake {
+            animation: gentleShake 0.4s ease-in-out;
+        }
+
+        /* Slider grande e tátil para arrastar a transformação A <-> a */
+        #morph-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 16px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #6366F1 0%, #A855F7 50%, #F59E0B 100%);
+            outline: none;
+        }
+        #morph-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 4px solid #6D28D9;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+        }
+        #morph-slider::-moz-range-thumb {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            border: 4px solid #6D28D9;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #E2E8F0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 10px; }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 pb-16">
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- CABEÇALHO -->
+    <header class="bg-gradient-to-r from-violet-600 via-indigo-600 to-sky-500 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-amber-300 text-indigo-950 flex items-center justify-center text-3xl shadow-md animate-float shrink-0">
+                    🪄
+                </div>
+                <div>
+                    <span class="bg-amber-300 text-indigo-950 text-xs font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                        MAIÚSCULA ↔ MINÚSCULA
+                    </span>
+                    <h1 class="font-kid text-xl sm:text-3xl font-bold tracking-wide uppercase">
+                        MÁQUINA DAS LETRAS MINÚSCULAS
+                    </h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="btn-3d bg-emerald-400 text-indigo-950 font-kid font-bold px-3.5 py-2 rounded-2xl flex items-center gap-1.5 text-sm sm:text-base uppercase" title="Estrelas conquistadas">
+                    <span>⭐</span>
+                    <span id="header-stars-count">0</span>
+                </div>
+
+                <a href="./index.html" title="Voltar para a página inicial" class="btn-3d bg-white/20 hover:bg-white/30 text-white font-kid font-bold px-3.5 py-2 rounded-2xl flex items-center gap-1.5 text-sm sm:text-base uppercase border border-white/25">
+                    <span>🏠</span>
+                    <span class="hidden sm:inline">INÍCIO</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- ABAS DE NAVEGAÇÃO -->
+        <div class="bg-indigo-950/40 backdrop-blur-md border-t border-white/15">
+            <div class="max-w-6xl mx-auto px-2 sm:px-4 py-2 flex items-center gap-2 overflow-x-auto">
+                <button id="tab-maquina" onclick="switchTab('maquina')" class="nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl font-kid font-bold text-sm sm:text-base uppercase flex items-center gap-2 transition-all bg-white text-indigo-900 shadow-md scale-[1.02]">
+                    <span class="text-xl">🪄</span> 1. MÁQUINA ANIMADA (A → a)
+                </button>
+                <button id="tab-disfarce" onclick="switchTab('disfarce')" class="nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl font-kid font-bold text-sm sm:text-base uppercase flex items-center gap-2 transition-all text-white hover:bg-white/15">
+                    <span class="text-xl">🕵️</span> 2. CAÇA AO DISFARCE
+                </button>
+                <button id="tab-par" onclick="switchTab('par')" class="nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl font-kid font-bold text-sm sm:text-base uppercase flex items-center gap-2 transition-all text-white hover:bg-white/15">
+                    <span class="text-xl">🧩</span> 3. PAR PERFEITO (A ↔ a)
+                </button>
+                <button id="tab-palavras" onclick="switchTab('palavras')" class="nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl font-kid font-bold text-sm sm:text-base uppercase flex items-center gap-2 transition-all text-white hover:bg-white/15">
+                    <span class="text-xl">📚</span> 4. PALAVRAS EM MINÚSCULA
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="max-w-6xl mx-auto px-4 pt-6 space-y-8">
+
+        <!-- ==========================================
+             ABA 1: MÁQUINA DE TRANSFORMAÇÃO ANIMADA (A -> a / ɑ)
+             ========================================== -->
+        <section id="section-maquina" class="space-y-6">
+            <!-- Dica Lúdica + Seletor de Grupos -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-xl border-4 border-violet-200 space-y-4">
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div class="space-y-1 text-center md:text-left">
+                        <span class="bg-violet-100 text-violet-800 text-xs font-black px-3 py-1 rounded-full uppercase">
+                            <i class="ph-fill ph-sparkle"></i> DICA LÚDICA PAI E RAFAEL
+                        </span>
+                        <h2 class="font-kid text-2xl sm:text-3xl font-bold text-slate-800 uppercase">
+                            COMO A LETRA GRANDE VIRA PEQUENA?
+                        </h2>
+                        <p class="text-slate-600 text-sm sm:text-base font-medium">
+                            Arraste a barra mágica ou aperte <strong>TRANSFORMAR</strong>! Observe que em <strong>A</strong> e <strong>G</strong> existem 2 formatos diferentes: o de <strong>CADERNO</strong> e o de <strong>LIVRO</strong>!
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-2 flex-shrink-0">
+                        <button id="grp-btn-todas" onclick="selectMachineGroup('todas')" class="btn-3d px-3.5 py-2 rounded-2xl font-kid font-bold text-xs sm:text-sm uppercase bg-violet-600 text-white border-2 border-violet-800">TODAS A–Z</button>
+                        <button id="grp-btn-gemeas" onclick="selectMachineGroup('gemeas')" class="btn-3d px-3.5 py-2 rounded-2xl font-kid font-bold text-xs sm:text-sm uppercase bg-white text-slate-700 border-2 border-slate-200">👯 GÊMEAS</button>
+                        <button id="grp-btn-quase" onclick="selectMachineGroup('quase')" class="btn-3d px-3.5 py-2 rounded-2xl font-kid font-bold text-xs sm:text-sm uppercase bg-white text-slate-700 border-2 border-slate-200">✨ QUASE IGUAIS</button>
+                        <button id="grp-btn-camaleoas" onclick="selectMachineGroup('camaleoas')" class="btn-3d px-3.5 py-2 rounded-2xl font-kid font-bold text-xs sm:text-sm uppercase bg-white text-slate-700 border-2 border-slate-200">🦎 CAMALEOAS</button>
+                        <button id="grp-btn-espelhadas" onclick="selectMachineGroup('espelhadas')" class="btn-3d px-3.5 py-2 rounded-2xl font-kid font-bold text-xs sm:text-sm uppercase bg-white text-slate-700 border-2 border-slate-200">🪞 ESPELHADAS</button>
+                    </div>
+                </div>
+
+                <!-- Grade de Letras -->
+                <div id="machine-letter-picker" class="flex flex-wrap justify-center gap-2 pt-2 border-t-2 border-slate-100">
+                    <!-- Preenchido via JS -->
+                </div>
+            </div>
+
+            <!-- Palco Principal (Split 12 colunas) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+                <!-- ESQUERDA (7 cols): PALCO SVG DE ALTO CONTRASTE + SLIDER -->
+                <div class="lg:col-span-7 bg-gradient-to-b from-indigo-950 via-violet-950 to-purple-950 text-white rounded-3xl p-6 sm:p-7 shadow-2xl border-4 border-violet-400 flex flex-col justify-between space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span id="morph-state-badge" class="bg-indigo-100 text-indigo-800 text-xs font-black px-3 py-1 rounded-full uppercase">
+                            MAIÚSCULA: A
+                        </span>
+                        <div class="flex items-center gap-2 text-[11px] font-bold uppercase text-indigo-200">
+                            <span class="inline-block w-3 h-3 rounded-full bg-indigo-500"></span> TRANSFORMA
+                            <span class="inline-block w-3 h-3 rounded-full bg-rose-500 ml-1"></span> SOME
+                            <span class="inline-block w-3 h-3 rounded-full bg-amber-400 ml-1"></span> NOVO!
+                        </div>
+                    </div>
+
+                    <!-- Seletor de Formato (visível em A e G) -->
+                    <div id="morph-variant-toggle" class="hidden flex flex-wrap justify-center gap-2"></div>
+
+                    <!-- Canvas SVG com Linhas de Caderno -->
+                    <div class="bg-white rounded-3xl p-3 sm:p-4 shadow-inner mx-auto w-full max-w-[360px] border-4 border-white/80">
+                        <svg viewBox="0 0 200 200" class="w-full h-auto" role="img" aria-label="Animação de transformação da letra maiúscula para minúscula">
+                            <!-- Faixa suave do corpo das minúsculas -->
+                            <rect x="8" y="88" width="184" height="64" rx="8" fill="#EEF2FF" opacity="0.7" />
+                            <!-- Linhas de caderno -->
+                            <line x1="8" y1="36" x2="192" y2="36" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4 4" />
+                            <line x1="8" y1="88" x2="192" y2="88" stroke="#94A3B8" stroke-width="2" stroke-dasharray="6 5" />
+                            <line x1="8" y1="152" x2="192" y2="152" stroke="#64748B" stroke-width="2.5" />
+                            <line x1="8" y1="186" x2="192" y2="186" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="3 5" />
+                            <!-- Rótulos discretos das linhas -->
+                            <text x="12" y="31" font-size="7.5" fill="#94A3B8" font-family="Nunito, sans-serif" font-weight="800">TOPO</text>
+                            <text x="12" y="83" font-size="7.5" fill="#64748B" font-family="Nunito, sans-serif" font-weight="800">MEIO</text>
+                            <text x="12" y="148" font-size="7.5" fill="#475569" font-family="Nunito, sans-serif" font-weight="800">CHÃO</text>
+                            <text x="12" y="182" font-size="7.5" fill="#94A3B8" font-family="Nunito, sans-serif" font-weight="800">SUBSOLO</text>
+                            <!-- Traços animados -->
+                            <g id="morph-strokes-group"></g>
+                        </svg>
+                    </div>
+
+                    <!-- Controle Deslizante Manual -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between text-xs font-black uppercase text-violet-200 px-1">
+                            <span>MAIÚSCULA</span>
+                            <span>ARRASTE DEVAGAR!</span>
+                            <span>MINÚSCULA</span>
+                        </div>
+                        <input id="morph-slider" type="range" min="0" max="100" value="0" oninput="onMorphSliderInput(this.value)" class="w-full cursor-pointer">
+                    </div>
+
+                    <!-- Botões de Ação -->
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button onclick="toggleMorph(false)" class="btn-3d btn-3d-amber bg-amber-400 hover:bg-amber-300 text-indigo-950 font-kid font-bold text-base sm:text-lg px-6 py-3.5 rounded-2xl uppercase flex items-center gap-2">
+                            ✨ TRANSFORMAR!
+                        </button>
+                        <button onclick="replayMorph(true)" class="btn-3d btn-3d-violet bg-violet-500 hover:bg-violet-400 text-white font-kid font-bold text-sm sm:text-base px-5 py-3.5 rounded-2xl uppercase flex items-center gap-2">
+                            🐢 CÂMERA LENTA
+                        </button>
+                        <button onclick="speakMachineLetter()" class="btn-3d bg-sky-500 hover:bg-sky-400 text-white font-kid font-bold text-sm sm:text-base px-4 py-3.5 rounded-2xl uppercase flex items-center gap-1.5">
+                            <i class="ph-fill ph-speaker-high text-xl"></i> SOM
+                        </button>
+                    </div>
+                </div>
+
+                <!-- DIREITA (5 cols): GUARDA-ROUPA DAS 4 FONTES + DICA + ESPELHADAS -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 shadow-xl border-4 border-sky-200 flex flex-col justify-between space-y-5">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 id="machine-detail-title" class="font-kid text-3xl font-bold text-indigo-900">A ↔ a</h3>
+                            <button onclick="speakMachineStory()" class="btn-3d bg-indigo-100 hover:bg-indigo-200 text-indigo-800 px-3.5 py-2 rounded-xl font-kid font-bold text-xs uppercase flex items-center gap-1.5">
+                                <i class="ph-fill ph-speaker-high text-base"></i> OUVIR HISTÓRIA
+                            </button>
+                        </div>
+                        <span id="machine-detail-tip" class="inline-block bg-amber-100 text-amber-900 text-xs font-black px-3 py-1 rounded-full uppercase"></span>
+                        <p id="machine-detail-story" class="text-slate-600 font-semibold text-sm sm:text-base leading-relaxed"></p>
+                    </div>
+
+                    <!-- Guarda-Roupa das 4 Fontes -->
+                    <div class="space-y-2">
+                        <span class="text-xs font-black text-slate-400 uppercase block">👗 GUARDA-ROUPA: A MESMA LETRA EM 4 FONTES!</span>
+                        <div id="machine-wardrobe-grid" class="grid grid-cols-2 gap-3">
+                            <!-- Gerado via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Card Clube das Espelhadas (b/d/p/q ou I/l) -->
+                    <div id="machine-mirror-card" class="hidden bg-rose-50/70 border-2 border-rose-200 rounded-2xl p-3.5"></div>
+
+                    <!-- Exemplo em palavra conhecida -->
+                    <div id="machine-example-box" class="bg-violet-50 border-2 border-violet-200 rounded-2xl p-3.5 flex items-center gap-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             ABA 2: CAÇA AO DISFARCE (VÁRIAS FONTES)
+             ========================================== -->
+        <section id="section-disfarce" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-200 space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <span class="bg-amber-100 text-amber-900 text-xs font-black px-3 py-1 rounded-full uppercase">
+                            SORTEIO RANDOMIZADO • 26 LETRAS
+                        </span>
+                        <h2 class="font-kid text-2xl sm:text-3xl font-bold text-slate-800 uppercase mt-1">
+                            🕵️ CAÇA AO DISFARCE (VÁRIAS FONTES)
+                        </h2>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="disfarce-deck-counter" class="bg-slate-100 text-slate-600 font-kid font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full uppercase">LETRA 1 DE 26</span>
+                        <button onclick="startDisfarceRound()" class="btn-3d btn-3d-violet bg-violet-600 hover:bg-violet-500 text-white font-kid font-bold px-4 py-2 rounded-xl text-xs sm:text-sm uppercase">
+                            SORTEAR OUTRA →
+                        </button>
+                    </div>
+                </div>
+
+                <div id="disfarce-stage" class="min-h-[340px] flex flex-col justify-center"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             ABA 3: PAR PERFEITO (A <-> a)
+             ========================================== -->
+        <section id="section-par" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-sky-200 space-y-6">
+                <div class="flex flex-col lg:flex-row items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <span class="bg-sky-100 text-sky-800 text-xs font-black px-3 py-1 rounded-full uppercase">
+                            LIGUE A MAIÚSCULA À MINÚSCULA
+                        </span>
+                        <h2 class="font-kid text-2xl sm:text-3xl font-bold text-slate-800 uppercase mt-1">
+                            🧩 PAR PERFEITO (A ↔ a)
+                        </h2>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button id="par-dir-lowerToUpper" onclick="selectParDirection('lowerToUpper')" class="px-3 py-1.5 rounded-xl font-kid font-bold text-xs uppercase bg-amber-400 text-indigo-950 border-2 border-amber-600">a → A</button>
+                        <button id="par-dir-upperToLower" onclick="selectParDirection('upperToLower')" class="px-3 py-1.5 rounded-xl font-kid font-bold text-xs uppercase bg-white text-slate-600 border-2 border-slate-200">A → a</button>
+                        <span id="par-deck-counter" class="bg-slate-100 text-slate-600 font-kid font-bold text-xs px-3 py-1.5 rounded-full uppercase">SORTEIO 1 DE 26</span>
+                    </div>
+                </div>
+
+                <!-- Filtros por grupo -->
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button id="par-grp-todas" onclick="selectParGroup('todas')" class="px-3 py-1.5 rounded-xl font-kid font-bold text-xs uppercase bg-sky-600 text-white border-2 border-sky-800">🎲 TODAS</button>
+                    <button id="par-grp-gemeas" onclick="selectParGroup('gemeas')" class="px-3 py-1.5 rounded-xl font-kid font-bold text-xs uppercase bg-white text-slate-600 border-2 border-slate-200">👯 GÊMEAS</button>
+                    <button id="par-grp-quase" onclick="selectParGroup('quase')" class="px-3 py-1.5 rounded-xl font-kid font-bold text-xs uppercase bg-white text-slate-600 border-2 border-slate-200">✨ QUASE IGUAIS</button>
+                    <button id="par-grp-camaleoas" onclick="selectParGroup('camaleoas')" class="px-3 py-1.5 rounded-xl font-kid font-bold text-xs uppercase bg-white text-slate-600 border-2 border-slate-200">🦎 CAMALEOAS</button>
+                    <button id="par-grp-espelhadas" onclick="selectParGroup('espelhadas')" class="px-3 py-1.5 rounded-xl font-kid font-bold text-xs uppercase bg-white text-slate-600 border-2 border-slate-200">🪞 b/d/p/q & I/l</button>
+                </div>
+
+                <div id="par-stage" class="min-h-[320px] flex flex-col justify-center"></div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             ABA 4: PALAVRAS DO RAFAEL EM MINÚSCULA
+             ========================================== -->
+        <section id="section-palavras" class="hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-emerald-200 space-y-6">
+                <div class="flex flex-col lg:flex-row items-center justify-between gap-4 border-b-2 border-slate-100 pb-4">
+                    <div>
+                        <span class="bg-emerald-100 text-emerald-800 text-xs font-black px-3 py-1 rounded-full uppercase">
+                            120 PALAVRAS DO DICIONÁRIO + NOVAS
+                        </span>
+                        <h2 class="font-kid text-2xl sm:text-3xl font-bold text-slate-800 uppercase mt-1">
+                            📚 PALAVRAS DO RAFAEL EM MINÚSCULA
+                        </h2>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button id="pal-mode-transformar" onclick="selectPalavrasSubMode('transformar')" class="btn-3d px-4 py-2.5 rounded-2xl font-kid font-bold text-sm uppercase bg-indigo-600 text-white border-2 border-indigo-800">
+                            🔄 TRANSFORMADOR
+                        </button>
+                        <button id="pal-mode-leitura" onclick="selectPalavrasSubMode('leitura')" class="btn-3d px-4 py-2.5 rounded-2xl font-kid font-bold text-sm uppercase bg-white text-slate-700 border-2 border-slate-200">
+                            👀 LER EM MINÚSCULA
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Seletor de fonte e contador -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-xs font-black text-slate-400 uppercase">FONTE:</span>
+                        <button id="pal-font-escolar" onclick="selectPalavrasFont('escolar')" class="px-3 py-1.5 rounded-xl font-kid font-bold text-xs uppercase bg-amber-400 text-indigo-950 border-2 border-amber-600">✏️ CADERNO</button>
+                        <button id="pal-font-livro" onclick="selectPalavrasFont('livro')" class="px-3 py-1.5 rounded-xl font-kid font-bold text-xs uppercase bg-white text-slate-600 border-2 border-slate-200">📖 LIVRO</button>
+                        <button id="pal-font-misturado" onclick="selectPalavrasFont('misturado')" class="px-3 py-1.5 rounded-xl font-kid font-bold text-xs uppercase bg-white text-slate-600 border-2 border-slate-200">🎲 MISTURADO</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="pal-deck-counter" class="bg-slate-100 text-slate-600 font-kid font-bold text-xs px-3 py-1.5 rounded-full uppercase">PALAVRA 1 DE 120</span>
+                        <button onclick="nextPalavrasItem()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 font-kid font-bold px-3.5 py-1.5 rounded-xl text-xs uppercase">
+                            🔀 OUTRA
+                        </button>
+                    </div>
+                </div>
+
+                <div id="palavras-stage" class="min-h-[300px] flex flex-col justify-center"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Scripts relativos (100% compatíveis com GitHub Pages) -->
+    <script src="./assets/rafael_banco_palavras.js"></script>
+    <script src="./assets/rafael_minusculas.js"></script>
+</body>
+</html>
