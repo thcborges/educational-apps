@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cantinho de Aprender — Rafael e Isabela</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #F0F7FF 0%, #FDF4FF 50%, #FEF6F9 100%);
+            background-image:
+                radial-gradient(rgba(148, 163, 184, 0.35) 1.2px, transparent 1.2px),
+                linear-gradient(135deg, #F0F7FF 0%, #FDF4FF 50%, #FEF6F9 100%);
+            background-size: 24px 24px, 100% 100%;
+            min-height: 100vh;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-kid {
+            font-family: 'Fredoka', sans-serif;
+            letter-spacing: 0.03em;
+        }
+
+        /* Relevo tátil estilo brinquedo educativo */
+        .btn-3d {
+            transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.15s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12);
+        }
+        .btn-3d:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.12);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-3d-indigo {
+            box-shadow: 0 6px 0 #818CF8;
+        }
+        .btn-3d-indigo:hover {
+            box-shadow: 0 8px 0 #6366F1;
+        }
+        .btn-3d-indigo:active {
+            box-shadow: 0 2px 0 #6366F1;
+        }
+
+        .btn-3d-pink {
+            box-shadow: 0 6px 0 #F472B6;
+        }
+        .btn-3d-pink:hover {
+            box-shadow: 0 8px 0 #EC4899;
+        }
+        .btn-3d-pink:active {
+            box-shadow: 0 2px 0 #EC4899;
+        }
+
+        .btn-3d-purple {
+            box-shadow: 0 6px 0 #C084FC;
+        }
+        .btn-3d-purple:hover {
+            box-shadow: 0 8px 0 #A855F7;
+        }
+        .btn-3d-purple:active {
+            box-shadow: 0 2px 0 #A855F7;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        @keyframes gentleBounce {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-bouncy {
+            animation: gentleBounce 2.2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 px-4 py-6 sm:py-8 flex flex-col items-center justify-between">
+
+    <div class="w-full max-w-6xl space-y-6 sm:space-y-8">
+        <!-- CABEÇALHO PRINCIPAL -->
+        <header class="bg-white/90 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-indigo-100 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+            <div class="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 via-yellow-300 to-orange-300 flex items-center justify-center text-4xl shadow-md animate-float shrink-0">
+                    🚀
+                </div>
+                <div>
+                    <h1 class="font-kid text-3xl sm:text-4xl font-bold text-indigo-700 tracking-wide">
+                        Cantinho de Aprender
+                    </h1>
+                    <p class="text-sm sm:text-base font-bold text-slate-500">
+                        Escolha quem vai brincar e aprender agora!
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <a href="#coluna-rafael" class="font-kid font-bold text-xs sm:text-sm uppercase px-4 py-2 rounded-2xl bg-indigo-100 hover:bg-indigo-200 text-indigo-700 transition">
+                    🧪 Rafael
+                </a>
+                <a href="#coluna-isabela" class="font-kid font-bold text-xs sm:text-sm uppercase px-4 py-2 rounded-2xl bg-pink-100 hover:bg-pink-200 text-pink-600 transition">
+                    🐰 Isabela
+                </a>
+            </div>
+        </header>
+
+        <!-- DUAS COLUNAS: RAFAEL | ISABELA -->
+        <main class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-start">
+
+            <!-- ==========================================
+                 COLUNA DO RAFAEL
+                 ========================================== -->
+            <section id="coluna-rafael" aria-labelledby="titulo-rafael" class="bg-white/90 backdrop-blur-md rounded-3xl border-4 border-indigo-200 shadow-xl overflow-hidden flex flex-col">
+                <!-- Topo vibrante (identidade do Rafael) -->
+                <div class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white p-5 sm:p-6 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl bg-yellow-400 text-indigo-950 flex items-center justify-center text-4xl shadow-md animate-float shrink-0">
+                            🧪
+                        </div>
+                        <div>
+                            <span class="inline-block bg-yellow-300 text-indigo-950 text-[11px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">
+                                5 ANOS • LEITURA E ESCRITA
+                            </span>
+                            <h2 id="titulo-rafael" class="font-kid text-3xl sm:text-4xl font-bold uppercase leading-none">
+                                RAFAEL
+                            </h2>
+                        </div>
+                    </div>
+                    <span class="bg-white/20 backdrop-blur-sm border border-white/30 text-white font-kid font-bold text-xs sm:text-sm px-3 py-1.5 rounded-2xl uppercase shrink-0">
+                        1 APP
+                    </span>
+                </div>
+
+                <!-- Lista de Apps do Rafael -->
+                <div class="p-5 sm:p-6 space-y-4">
+                    <!-- NOVOS APPS DO RAFAEL: adicione novos cards <a> aqui -->
+
+                    <a href="./laborat_rio_de_s_labas_do_rafael.html" class="btn-3d btn-3d-indigo group block rounded-3xl border-2 border-indigo-200 bg-indigo-50/70 hover:bg-indigo-50 p-5">
+                        <div class="flex items-start gap-4">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white flex items-center justify-center text-4xl shadow-md shrink-0">
+                                🧪
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-kid text-xl sm:text-2xl font-bold text-indigo-900 uppercase leading-tight">
+                                    LABORATÓRIO DE SÍLABAS
+                                </h3>
+                                <p class="text-sm font-bold text-slate-600 mt-1 leading-snug">
+                                    CH, LH, NH • AR, AS, AN/AM, AL • QU, RR, SS, desafios e oficina pai e filho.
+                                </p>
+                                <div class="mt-3 inline-flex items-center gap-1.5 bg-indigo-600 group-hover:bg-indigo-500 text-white font-kid font-bold text-sm uppercase px-4 py-1.5 rounded-xl transition">
+                                    ABRIR <span aria-hidden="true">→</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 COLUNA DA ISABELA
+                 ========================================== -->
+            <section id="coluna-isabela" aria-labelledby="titulo-isabela" class="bg-white/90 backdrop-blur-md rounded-3xl border-4 border-pink-200 shadow-xl overflow-hidden flex flex-col">
+                <!-- Topo pastel alegre (identidade da Isabela) -->
+                <div class="bg-gradient-to-r from-pink-400 via-rose-400 to-purple-400 text-white p-5 sm:p-6 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <!-- Mascote Coelhinho SVG inline -->
+                        <div class="w-16 h-16 rounded-full bg-pink-50 flex items-center justify-center p-1 shadow-md animate-bouncy shrink-0 border-2 border-white">
+                            <svg viewBox="0 0 100 100" class="w-13 h-13">
+                                <ellipse cx="35" cy="25" rx="8" ry="20" fill="#fbcfe8" />
+                                <ellipse cx="65" cy="25" rx="8" ry="20" fill="#fbcfe8" />
+                                <circle cx="50" cy="55" r="28" fill="#fff1f2" stroke="#fda4af" stroke-width="3"/>
+                                <circle cx="40" cy="50" r="3.5" fill="#475569"/>
+                                <circle cx="60" cy="50" r="3.5" fill="#475569"/>
+                                <polygon points="47,56 53,56 50,60" fill="#f43f5e"/>
+                                <circle cx="32" cy="57" r="4" fill="#fbcfe8" opacity="0.8"/>
+                                <circle cx="68" cy="57" r="4" fill="#fbcfe8" opacity="0.8"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <span class="inline-block bg-white/90 text-pink-600 text-[11px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider mb-1">
+                                3 ANOS • LETRAS E NÚMEROS
+                            </span>
+                            <h2 id="titulo-isabela" class="font-kid text-3xl sm:text-4xl font-bold uppercase leading-none">
+                                ISABELA
+                            </h2>
+                        </div>
+                    </div>
+                    <span class="bg-white/25 backdrop-blur-sm border border-white/35 text-white font-kid font-bold text-xs sm:text-sm px-3 py-1.5 rounded-2xl uppercase shrink-0">
+                        2 APPS
+                    </span>
+                </div>
+
+                <!-- Lista de Apps da Isabela -->
+                <div class="p-5 sm:p-6 space-y-4">
+                    <!-- NOVOS APPS DA ISABELA: adicione novos cards <a> aqui -->
+
+                    <a href="./aprenda_a_escrever_com_a_isabela.html" class="btn-3d btn-3d-pink group block rounded-3xl border-2 border-pink-200 bg-pink-50/75 hover:bg-pink-50 p-5">
+                        <div class="flex items-start gap-4">
+                            <!-- Coelhinho SVG inline (igual ao app de escrita) -->
+                            <div class="w-16 h-16 rounded-2xl bg-white border-2 border-pink-200 flex items-center justify-center p-1.5 shadow-sm shrink-0">
+                                <svg viewBox="0 0 100 100" class="w-12 h-12">
+                                    <ellipse cx="35" cy="25" rx="8" ry="20" fill="#fbcfe8" />
+                                    <ellipse cx="65" cy="25" rx="8" ry="20" fill="#fbcfe8" />
+                                    <circle cx="50" cy="55" r="28" fill="#fff1f2" stroke="#fda4af" stroke-width="3"/>
+                                    <circle cx="40" cy="50" r="3.5" fill="#475569"/>
+                                    <circle cx="60" cy="50" r="3.5" fill="#475569"/>
+                                    <polygon points="47,56 53,56 50,60" fill="#f43f5e"/>
+                                    <circle cx="32" cy="57" r="4" fill="#fbcfe8" opacity="0.8"/>
+                                    <circle cx="68" cy="57" r="4" fill="#fbcfe8" opacity="0.8"/>
+                                </svg>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-kid text-xl sm:text-2xl font-bold text-pink-600 uppercase leading-tight">
+                                    APRENDA A ESCREVER
+                                </h3>
+                                <p class="text-sm font-bold text-slate-600 mt-1 leading-snug">
+                                    Monte o Nome e Jogo do Teclado com som das letras.
+                                </p>
+                                <div class="mt-3 inline-flex items-center gap-1.5 bg-pink-500 group-hover:bg-pink-400 text-white font-kid font-bold text-sm uppercase px-4 py-1.5 rounded-xl transition">
+                                    BRINCAR <span aria-hidden="true">→</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+
+                    <a href="./aventura_dos_n_meros_da_isabela.html" class="btn-3d btn-3d-purple group block rounded-3xl border-2 border-purple-200 bg-purple-50/75 hover:bg-purple-50 p-5">
+                        <div class="flex items-start gap-4">
+                            <!-- Ursinho SVG inline (igual ao app dos números) -->
+                            <div class="w-16 h-16 rounded-2xl bg-amber-50 border-2 border-purple-200 flex items-center justify-center p-1.5 shadow-sm shrink-0">
+                                <svg viewBox="0 0 100 100" class="w-12 h-12">
+                                    <circle cx="28" cy="30" r="14" fill="#d97706"/>
+                                    <circle cx="28" cy="30" r="7" fill="#fde68a"/>
+                                    <circle cx="72" cy="30" r="14" fill="#d97706"/>
+                                    <circle cx="72" cy="30" r="7" fill="#fde68a"/>
+                                    <circle cx="50" cy="55" r="32" fill="#f59e0b"/>
+                                    <ellipse cx="50" cy="63" rx="15" ry="12" fill="#fef3c7"/>
+                                    <circle cx="38" cy="48" r="4" fill="#451a03"/>
+                                    <circle cx="62" cy="48" r="4" fill="#451a03"/>
+                                    <circle cx="39.5" cy="46.5" r="1.5" fill="#ffffff"/>
+                                    <circle cx="63.5" cy="46.5" r="1.5" fill="#ffffff"/>
+                                    <ellipse cx="50" cy="59" rx="5" ry="3.5" fill="#451a03"/>
+                                    <path d="M 45 66 Q 50 71 55 66" stroke="#451a03" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                                    <circle cx="30" cy="58" r="4.5" fill="#fda4af" opacity="0.7"/>
+                                    <circle cx="70" cy="58" r="4.5" fill="#fda4af" opacity="0.7"/>
+                                </svg>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <h3 class="font-kid text-xl sm:text-2xl font-bold text-purple-600 uppercase leading-tight">
+                                    AVENTURA DOS NÚMEROS
+                                </h3>
+                                <p class="text-sm font-bold text-slate-600 mt-1 leading-snug">
+                                    Contar e Achar, Caça ao Número e Explorar de 0 a 10.
+                                </p>
+                                <div class="mt-3 inline-flex items-center gap-1.5 bg-purple-500 group-hover:bg-purple-400 text-white font-kid font-bold text-sm uppercase px-4 py-1.5 rounded-xl transition">
+                                    BRINCAR <span aria-hidden="true">→</span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <footer class="w-full max-w-6xl text-center text-xs font-semibold text-slate-400 pt-8 pb-2">
+        Feito com carinho para aprender brincando ✨
+    </footer>
+
+</body>
+</html>
