@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura dos Números da Isabela!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Confetti JS -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tone.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Fredoka', cursive, sans-serif;
+            background: linear-gradient(135deg, #fdf4ff 0%, #eff6ff 50%, #f0fdf4 100%);
+            min-height: 100vh;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .float-slow {
+            animation: floatSlow 2.5s ease-in-out infinite;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            80% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            50% { transform: translateX(6px); }
+            75% { transform: translateX(-4px); }
+        }
+        .gentle-shake {
+            animation: gentleShake 0.4s ease-in-out;
+        }
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.4); }
+            50% { transform: scale(1.04); box-shadow: 0 0 0 12px rgba(245, 158, 11, 0); }
+        }
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-3 sm:p-5 text-slate-700">
+
+    <!-- CABEÇALHO -->
+    <header class="w-full max-w-4xl bg-white/90 backdrop-blur-md rounded-3xl shadow-md border-2 border-purple-100 p-3 sm:p-4 flex items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+            <!-- Ursinho Mascote SVG -->
+            <div class="w-12 h-12 sm:w-14 sm:h-14 bg-amber-100 rounded-2xl flex items-center justify-center shadow-inner float-slow shrink-0">
+                <svg viewBox="0 0 100 100" class="w-10 h-10 sm:w-12 sm:h-12">
+                    <circle cx="28" cy="30" r="14" fill="#d97706"/>
+                    <circle cx="28" cy="30" r="7" fill="#fde68a"/>
+                    <circle cx="72" cy="30" r="14" fill="#d97706"/>
+                    <circle cx="72" cy="30" r="7" fill="#fde68a"/>
+                    <circle cx="50" cy="55" r="32" fill="#f59e0b"/>
+                    <ellipse cx="50" cy="63" rx="15" ry="12" fill="#fef3c7"/>
+                    <circle cx="38" cy="48" r="4" fill="#451a03"/>
+                    <circle cx="62" cy="48" r="4" fill="#451a03"/>
+                    <circle cx="39.5" cy="46.5" r="1.5" fill="#ffffff"/>
+                    <circle cx="63.5" cy="46.5" r="1.5" fill="#ffffff"/>
+                    <ellipse cx="50" cy="59" rx="5" ry="3.5" fill="#451a03"/>
+                    <path d="M 45 66 Q 50 71 55 66" stroke="#451a03" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                    <circle cx="30" cy="58" r="4.5" fill="#fda4af" opacity="0.7"/>
+                    <circle cx="70" cy="58" r="4.5" fill="#fda4af" opacity="0.7"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-purple-600 leading-tight">Números da Isabela</h1>
+                <p class="text-xs sm:text-sm text-slate-400 font-medium">Conte os bichinhos e descubra o símbolo!</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Botão de Repetir Voz -->
+            <button id="repeatVoiceBtn" title="Ouvir novamente" class="p-3 bg-sky-100 hover:bg-sky-200 text-sky-600 rounded-2xl transition active:scale-95 shadow-sm flex items-center gap-1.5 font-bold text-sm">
+                <span class="text-lg">🔊</span>
+                <span class="hidden sm:inline">Ouvir</span>
+            </button>
+
+            <!-- Botão Área dos Pais -->
+            <button id="toggleParentsBtn" title="Configurações para os Pais" class="p-3 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-2xl transition active:scale-95 shadow-sm flex items-center gap-1.5 font-bold text-sm">
+                <span class="text-lg">⚙️</span>
+                <span class="hidden sm:inline">Pais</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- PAINEL DISCRETO DOS PAIS (EXPANSÍVEL) -->
+    <section id="parentsPanel" class="w-full max-w-4xl bg-white rounded-3xl shadow-lg border-2 border-slate-200 p-5 mb-4 hidden transition-all">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100">
+            <div>
+                <h2 class="text-lg font-bold text-slate-700">⚙️ Configuração Pedagógica (Área dos Pais)</h2>
+                <p class="text-xs text-slate-500">Escolha quais símbolos numéricos aparecem nos jogos. Clique nos números para ativar/desativar.</p>
+            </div>
+            <button id="closeParentsBtn" class="self-end sm:self-auto px-3 py-1.5 bg-purple-100 text-purple-700 rounded-xl font-bold text-xs hover:bg-purple-200">
+                Concluir ✓
+            </button>
+        </div>
+
+        <!-- Presets Rápidos -->
+        <div class="flex flex-wrap gap-2 mb-4">
+            <button id="presetRecommended" class="px-3 py-2 rounded-xl text-xs font-bold bg-purple-500 text-white shadow-sm hover:bg-purple-600 transition">
+                ⭐ Recomendado (Novos + 2 e 8 para confiança)
+            </button>
+            <button id="presetOnlyNew" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
+                🎯 Só os Novos (0, 4, 5, 6, 7, 9)
+            </button>
+            <button id="presetAll" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">
+                🌈 Todos (0 a 10)
+            </button>
+        </div>
+
+        <!-- Grade de Seleção Individual -->
+        <div id="parentNumbersGrid" class="grid grid-cols-6 sm:grid-cols-11 gap-2 mb-4">
+            <!-- Preenchido via JS -->
+        </div>
+
+        <!-- Opção do Modo Caça ao Número -->
+        <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border border-slate-100">
+            <div>
+                <p class="text-sm font-bold text-slate-700">No modo "Caça ao Número", mostrar o desenho do número na tela?</p>
+                <p class="text-xs text-slate-400">Deixe ativado no início para ela associar o som ao visual; desative depois para desafiar!</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0 ml-3">
+                <input type="checkbox" id="showVisualHintToggle" class="sr-only peer" checked>
+                <div class="w-12 h-7 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-purple-500"></div>
+            </label>
+        </div>
+    </section>
+
+    <!-- NAVEGAÇÃO ENTRE OS 3 MODOS -->
+    <nav class="w-full max-w-4xl grid grid-cols-3 gap-2 sm:gap-3 mb-4">
+        <button id="tabCount" class="py-3 px-2 sm:px-4 rounded-2xl font-bold text-sm sm:text-base shadow-md transition active:scale-95 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-purple-500 text-white border-b-4 border-purple-700">
+            <span class="text-xl">🐰</span>
+            <span>Contar e Achar</span>
+        </button>
+        <button id="tabHunt" class="py-3 px-2 sm:px-4 rounded-2xl font-bold text-sm sm:text-base shadow-sm transition active:scale-95 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-white text-amber-700 border-b-4 border-amber-200 hover:bg-amber-50">
+            <span class="text-xl">⌨️</span>
+            <span>Caça ao Número</span>
+        </button>
+        <button id="tabExplore" class="py-3 px-2 sm:px-4 rounded-2xl font-bold text-sm sm:text-base shadow-sm transition active:scale-95 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-white text-emerald-700 border-b-4 border-emerald-200 hover:bg-emerald-50">
+            <span class="text-xl">🎨</span>
+            <span>Explorar 0 a 10</span>
+        </button>
+    </nav>
+
+    <!-- ÁREA PRINCIPAL DO JOGO -->
+    <main class="w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-3xl shadow-xl border-2 border-purple-100 p-4 sm:p-6 flex flex-col items-center justify-between min-h-[460px] mb-3">
+
+        <!-- BARRA DE FEEDBACK DEDICADA (NUNCA COBRE OS ELEMENTOS) -->
+        <div id="feedbackBanner" class="w-full py-2.5 px-4 rounded-2xl bg-purple-50 border border-purple-100 text-center mb-4 transition-all duration-300 flex items-center justify-center gap-2 min-h-[52px]">
+            <span id="feedbackIcon" class="text-2xl">✨</span>
+            <p id="feedbackText" class="text-base sm:text-xl font-bold text-purple-700">Vamos brincar com os números!</p>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- MODO 1: CONTAR E ACHAR (QUANTIDADE -> SÍMBOLO)            -->
+        <!-- ========================================================= -->
+        <section id="sectionCount" class="w-full flex-1 flex flex-col items-center justify-between gap-6">
+            
+            <!-- Palco dos Bichinhos / Frutinhas para Contar -->
+            <div class="w-full bg-gradient-to-b from-sky-50 to-emerald-50 rounded-3xl border-2 border-sky-100 p-5 sm:p-6 flex flex-col items-center justify-center min-h-[190px] relative shadow-inner">
+                <p id="countPromptLabel" class="text-xs sm:text-sm font-bold uppercase tracking-wider text-sky-600 mb-3">
+                    Toque nos bichinhos para contar juntos:
+                </p>
+                
+                <!-- Container onde os SVGs fofos aparecem -->
+                <div id="creaturesStage" class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 max-w-2xl">
+                    <!-- Preenchido via JS -->
+                </div>
+
+                <!-- Caso seja o número ZERO (cesta vazia) -->
+                <div id="zeroEmptyBasket" class="hidden flex-col items-center justify-center text-center py-2">
+                    <div class="w-24 h-20 bg-amber-100/80 border-4 border-dashed border-amber-300 rounded-b-3xl rounded-t-lg flex items-center justify-center mb-2">
+                        <span class="text-3xl opacity-40">🍃</span>
+                    </div>
+                    <span class="text-base sm:text-lg font-bold text-amber-700">A cestinha está vazia! Não tem nenhum bichinho!</span>
+                </div>
+            </div>
+
+            <!-- Cartões de Escolha com os Símbolos Numéricos -->
+            <div class="w-full flex flex-col items-center">
+                <p class="text-sm sm:text-base font-bold text-slate-500 mb-3">Qual número mostra essa quantidade?</p>
+                <div id="countOptionsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 w-full max-w-2xl">
+                    <!-- Botões grandes com símbolos gerados via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODO 2: CAÇA AO NÚMERO (OUÇA E ACHE NO TECLADO / TELA)     -->
+        <!-- ========================================================= -->
+        <section id="sectionHunt" class="w-full flex-1 flex flex-col items-center justify-between gap-5 hidden">
+            
+            <!-- Cartão Alvo Central -->
+            <div class="w-full max-w-md bg-amber-50 rounded-3xl border-2 border-amber-200 p-5 flex flex-col items-center justify-center shadow-inner">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-600 mb-2">Procure este número:</span>
+                
+                <!-- Símbolo Grande (ou ponto de interrogação se modo desafio) -->
+                <div id="huntTargetCard" class="w-28 h-32 sm:w-32 sm:h-36 bg-white rounded-3xl border-4 border-amber-400 shadow-md flex items-center justify-center text-6xl sm:text-7xl font-bold text-amber-600 pulse-glow cursor-pointer" title="Clique para ouvir o nome do número">
+                    4
+                </div>
+
+                <!-- Ajuda Visual Automática após 2 erros (Bolinhas para contar) -->
+                <div id="huntVisualScaffold" class="hidden mt-4 pt-3 border-t border-amber-200/80 w-full flex flex-col items-center pop-in">
+                    <span class="text-xs font-bold text-amber-700 mb-2">Dica! Conte as bolinhas para descobrir:</span>
+                    <div id="huntScaffoldDots" class="flex flex-wrap justify-center gap-2">
+                        <!-- Bolinhas/estrelinhas geradas via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Teclado Numérico Grande na Tela (0 a 9) + Suporte Teclado Físico -->
+            <div class="w-full max-w-2xl bg-slate-50 p-4 rounded-3xl border-2 border-slate-100">
+                <p class="text-center text-xs sm:text-sm font-bold text-slate-400 mb-3">
+                    Aperte a tecla no teclado do computador ou toque no número abaixo:
+                </p>
+                <div id="huntKeypad" class="grid grid-cols-5 gap-2 sm:gap-3">
+                    <!-- Teclas 0 a 9 geradas via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- MODO 3: EXPLORAR NÚMEROS (0 A 10 LIVRE)                   -->
+        <!-- ========================================================= -->
+        <section id="sectionExplore" class="w-full flex-1 flex flex-col items-center justify-between gap-5 hidden">
+            
+            <!-- Palco de Exibição do Número Selecionado -->
+            <div class="w-full bg-emerald-50/70 rounded-3xl border-2 border-emerald-200 p-5 flex flex-col sm:flex-row items-center justify-around gap-6 min-h-[230px]">
+                
+                <!-- Símbolo Gigante + Dica de Formato -->
+                <div class="flex flex-col items-center text-center">
+                    <div id="exploreBigNumber" class="w-28 h-32 sm:w-36 sm:h-40 bg-white rounded-3xl border-4 border-emerald-400 shadow-lg flex items-center justify-center text-7xl sm:text-8xl font-bold text-emerald-600 pop-in">
+                        4
+                    </div>
+                    <span id="exploreNumberName" class="mt-2 text-xl font-bold text-emerald-800">QUATRO</span>
+                    <span id="exploreShapeHint" class="mt-1 text-xs sm:text-sm font-semibold text-emerald-600 bg-white px-3 py-1 rounded-full border border-emerald-200">
+                        🪑 Parece uma cadeirinha de ponta-cabeça!
+                    </span>
+                </div>
+
+                <!-- Quantidade Correspondente em Bichinhos -->
+                <div class="flex-1 flex flex-col items-center justify-center bg-white/80 rounded-2xl p-4 border border-emerald-100 min-h-[160px] w-full">
+                    <p class="text-xs font-bold uppercase text-slate-400 mb-3">Quantidade:</p>
+                    <div id="exploreCreaturesContainer" class="flex flex-wrap items-center justify-center gap-2.5">
+                        <!-- Bichinhos gerados via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Seleção de 0 a 10 -->
+            <div class="w-full">
+                <p class="text-center text-xs sm:text-sm font-bold text-slate-400 mb-2">Toque em qualquer número para conhecer:</p>
+                <div id="exploreSelectorBar" class="grid grid-cols-6 sm:grid-cols-11 gap-2">
+                    <!-- Botões 0 a 10 gerados via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer class="text-center text-xs text-slate-400 font-medium">
+        Dica: Você também pode usar as teclas numéricas (0 a 9) do teclado! ✨
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. DADOS PEDAGÓGICOS E ILUSTRAÇÕES SVG FOFAS
+        // =========================================================================
+        const NUMBER_INFO = {
+            0: { name: "Zero", hint: "🥚 Redondinho como um ovinho vazio!", creature: "star" },
+            1: { name: "Um", hint: "✏️ Um pauzinho em pé com narizinho!", creature: "bunny" },
+            2: { name: "Dois", hint: "🦢 Parece um patinho nadando na lagoa!", creature: "duck" },
+            3: { name: "Três", hint: "🦋 Duas barriguinhas fofas!", creature: "cat" },
+            4: { name: "Quatro", hint: "🪑 Parece uma cadeirinha!", creature: "bear" },
+            5: { name: "Cinco", hint: "🍎 Tem um boné e um barrigão!", creature: "apple" },
+            6: { name: "Seis", hint: "🐌 Desce e enrola numa bolinha embaixo!", creature: "frog" },
+            7: { name: "Sete", hint: "🚩 Um telhadinho e um escorregador!", creature: "chick" },
+            8: { name: "Oito", hint: "⛄ Duas bolinhas uma em cima da outra!", creature: "pig" },
+            9: { name: "Nove", hint: "🎈 Uma bolinha em cima e um cabinho!", creature: "ladybug" },
+            10: { name: "Dez", hint: "🙌 O 1 e o 0 juntinhos! Nossas duas mãos!", creature: "star" }
+        };
+
+        // Bichinhos e frutinhas em SVG puro (sem depender de imagens externas)
+        const SVG_CREATURES = {
+            bunny: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-sm">
+                <ellipse cx="28" cy="20" rx="6" ry="16" fill="#fbcfe8" stroke="#f472b6" stroke-width="2"/>
+                <ellipse cx="52" cy="20" rx="6" ry="16" fill="#fbcfe8" stroke="#f472b6" stroke-width="2"/>
+                <circle cx="40" cy="46" r="22" fill="#fff1f2" stroke="#f472b6" stroke-width="2.5"/>
+                <circle cx="32" cy="43" r="2.8" fill="#334155"/><circle cx="48" cy="43" r="2.8" fill="#334155"/>
+                <polygon points="37,49 43,49 40,53" fill="#fb7185"/>
+                <circle cx="26" cy="49" r="3.5" fill="#fbcfe8"/><circle cx="54" cy="49" r="3.5" fill="#fbcfe8"/>
+            </svg>`,
+            duck: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-sm">
+                <circle cx="40" cy="44" r="23" fill="#fef08a" stroke="#eab308" stroke-width="2.5"/>
+                <path d="M 36 18 Q 40 12 44 18" stroke="#eab308" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <circle cx="32" cy="40" r="3" fill="#334155"/><circle cx="48" cy="40" r="3" fill="#334155"/>
+                <ellipse cx="40" cy="49" rx="8" ry="5" fill="#f97316"/>
+            </svg>`,
+            cat: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-sm">
+                <polygon points="20,32 32,20 36,36" fill="#fed7aa" stroke="#f97316" stroke-width="2"/>
+                <polygon points="60,32 48,20 44,36" fill="#fed7aa" stroke="#f97316" stroke-width="2"/>
+                <circle cx="40" cy="46" r="22" fill="#ffedd5" stroke="#f97316" stroke-width="2.5"/>
+                <circle cx="32" cy="43" r="2.8" fill="#334155"/><circle cx="48" cy="43" r="2.8" fill="#334155"/>
+                <polygon points="37,48 43,48 40,51" fill="#f43f5e"/>
+                <path d="M 35 54 Q 40 58 45 54" stroke="#334155" stroke-width="2" fill="none"/>
+            </svg>`,
+            bear: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-sm">
+                <circle cx="22" cy="26" r="10" fill="#d97706"/><circle cx="58" cy="26" r="10" fill="#d97706"/>
+                <circle cx="40" cy="46" r="23" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+                <ellipse cx="40" cy="52" rx="10" ry="8" fill="#fef3c7"/>
+                <circle cx="31" cy="41" r="2.8" fill="#451a03"/><circle cx="49" cy="41" r="2.8" fill="#451a03"/>
+                <circle cx="40" cy="49" r="3.5" fill="#451a03"/>
+            </svg>`,
+            apple: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-sm">
+                <path d="M 40 22 Q 42 12 48 10" stroke="#78350f" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <ellipse cx="48" cy="17" rx="8" ry="4" fill="#4ade80" transform="rotate(-20 48 17)"/>
+                <circle cx="40" cy="46" r="22" fill="#f43f5e" stroke="#be123c" stroke-width="2.5"/>
+                <circle cx="32" cy="43" r="2.5" fill="#ffffff"/><circle cx="48" cy="43" r="2.5" fill="#ffffff"/>
+                <path d="M 35 51 Q 40 56 45 51" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </svg>`,
+            frog: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-sm">
+                <circle cx="28" cy="27" r="9" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
+                <circle cx="52" cy="27" r="9" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
+                <circle cx="28" cy="27" r="4" fill="#1e293b"/><circle cx="52" cy="27" r="4" fill="#1e293b"/>
+                <ellipse cx="40" cy="48" rx="24" ry="19" fill="#4ade80" stroke="#16a34a" stroke-width="2.5"/>
+                <path d="M 30 50 Q 40 58 50 50" stroke="#15803d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </svg>`,
+            chick: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-sm">
+                <circle cx="40" cy="45" r="22" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+                <circle cx="32" cy="41" r="2.8" fill="#334155"/><circle cx="48" cy="41" r="2.8" fill="#334155"/>
+                <polygon points="36,46 44,46 40,52" fill="#ea580c"/>
+                <circle cx="25" cy="47" r="3.5" fill="#fca5a5"/><circle cx="55" cy="47" r="3.5" fill="#fca5a5"/>
+            </svg>`,
+            pig: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-sm">
+                <polygon points="18,30 28,18 34,32" fill="#f9a8d4" stroke="#db2777" stroke-width="2"/>
+                <polygon points="62,30 52,18 46,32" fill="#f9a8d4" stroke="#db2777" stroke-width="2"/>
+                <circle cx="40" cy="46" r="22" fill="#fbcfe8" stroke="#db2777" stroke-width="2.5"/>
+                <ellipse cx="40" cy="50" rx="9" ry="6.5" fill="#f472b6"/>
+                <circle cx="37" cy="50" r="1.8" fill="#831843"/><circle cx="43" cy="50" r="1.8" fill="#831843"/>
+                <circle cx="31" cy="40" r="2.8" fill="#334155"/><circle cx="49" cy="40" r="2.8" fill="#334155"/>
+            </svg>`,
+            ladybug: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-sm">
+                <circle cx="40" cy="26" r="11" fill="#334155"/>
+                <circle cx="40" cy="48" r="21" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+                <line x1="40" y1="27" x2="40" y2="69" stroke="#334155" stroke-width="2.5"/>
+                <circle cx="31" cy="43" r="3.5" fill="#334155"/><circle cx="49" cy="43" r="3.5" fill="#334155"/>
+                <circle cx="32" cy="56" r="3" fill="#334155"/><circle cx="48" cy="56" r="3" fill="#334155"/>
+            </svg>`,
+            star: `<svg viewBox="0 0 80 80" class="w-12 h-12 sm:w-14 sm:h-14 drop-shadow-sm">
+                <polygon points="40,12 48,31 69,33 53,47 58,67 40,56 22,67 27,47 11,33 32,31" fill="#fde047" stroke="#eab308" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="34" cy="41" r="2.5" fill="#422006"/><circle cx="46" cy="41" r="2.5" fill="#422006"/>
+                <path d="M 36 47 Q 40 51 44 47" stroke="#422006" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>`
+        };
+
+        // =========================================================================
+        // 2. ESTADO GLOBAL DA APLICAÇÃO
+        // =========================================================================
+        // Conjunto inicial pedagógico: focado nos números que ela ainda não domina (0, 4, 5, 6, 7, 9)
+        // misturados com 2 e 8 (que ela já domina bem) para manter a autoestima alta.
+        let activeNumbers = [0, 2, 4, 5, 6, 7, 8, 9];
+        let currentTab = 'count'; // 'count' | 'hunt' | 'explore'
+        let isTransitioning = false;
+        let lastSpokenPhrase = "";
+
+        // Estado Modo 1 (Contar e Achar)
+        let countTarget = 4;
+        let countTappedCreatures = 0;
+
+        // Estado Modo 2 (Caça ao Número)
+        let huntTarget = 4;
+        let huntWrongAttempts = 0;
+        let showVisualHintInHunt = true;
+
+        // Estado Modo 3 (Explorar)
+        let exploreSelected = 4;
+
+        // =========================================================================
+        // 3. ÁUDIO E LOCUÇÃO INFANTIL (TONE.JS + WEB SPEECH API)
+        // =========================================================================
+        let synth = null;
+        function ensureAudio() {
+            if (!synth) {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.01, decay: 0.15, sustain: 0.2, release: 0.4 }
+                }).toDestination();
+                synth.volume.value = -6;
+            }
+            if (Tone.context.state !== 'running') {
+                Tone.start();
+            }
+        }
+
+        function playTone(type, step = 0) {
+            try {
+                ensureAudio();
+                const now = Tone.now();
+                if (type === 'tap') {
+                    const scale = ["C4", "D4", "E4", "F4", "G4", "A4", "B4", "C5", "D5", "E5"];
+                    const note = scale[step % scale.length];
+                    synth.triggerAttackRelease(note, "16n", now);
+                } else if (type === 'success') {
+                    synth.triggerAttackRelease("C5", "8n", now);
+                    synth.triggerAttackRelease("E5", "8n", now + 0.12);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.24);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.36);
+                } else if (type === 'gentle_try_again') {
+                    synth.triggerAttackRelease("E4", "8n", now);
+                    synth.triggerAttackRelease("C4", "8n", now + 0.15);
+                }
+            } catch (e) {
+                // Ignora erro caso áudio ainda não tenha sido desbloqueado
+            }
+        }
+
+        // Função de fala com callback sincronizado ao término da locução
+        function speak(text, onCompleteCallback = null) {
+            lastSpokenPhrase = text;
+            if (!('speechSynthesis' in window)) {
+                if (onCompleteCallback) setTimeout(onCompleteCallback, 1200);
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'pt-BR';
+            utterance.rate = 0.95; // Um pouco mais pausado para criança de 3 anos
+            utterance.pitch = 1.15; // Tom amigável e acolhedor
+
+            let callbackCalled = false;
+            const safeComplete = () => {
+                if (!callbackCalled && onCompleteCallback) {
+                    callbackCalled = true;
+                    setTimeout(onCompleteCallback, 900); // Pausa respiratória após terminar de falar
+                }
+            };
+
+            utterance.onend = safeComplete;
+            utterance.onerror = safeComplete;
+
+            // Fallback caso o navegador não dispare onend
+            const estimatedDuration = Math.max(1800, text.length * 75);
+            setTimeout(safeComplete, estimatedDuration + 800);
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function setFeedback(text, icon = "✨", styleType = "neutral") {
+            const banner = document.getElementById('feedbackBanner');
+            const textEl = document.getElementById('feedbackText');
+            const iconEl = document.getElementById('feedbackIcon');
+
+            iconEl.textContent = icon;
+            textEl.textContent = text;
+
+            banner.className = "w-full py-2.5 px-4 rounded-2xl border text-center mb-4 transition-all duration-300 flex items-center justify-center gap-2 min-h-[52px] ";
+            if (styleType === 'success') {
+                banner.className += "bg-emerald-100 border-emerald-300 text-emerald-800";
+                textEl.className = "text-base sm:text-xl font-bold text-emerald-800";
+            } else if (styleType === 'warn') {
+                banner.className += "bg-amber-100 border-amber-300 text-amber-800";
+                textEl.className = "text-base sm:text-xl font-bold text-amber-800";
+            } else {
+                banner.className += "bg-purple-50 border-purple-100 text-purple-700";
+                textEl.className = "text-base sm:text-xl font-bold text-purple-700";
+            }
+        }
+
+        // =========================================================================
+        // 4. ÁREA DOS PAIS (CONFIGURAÇÃO DE NÚMEROS)
+        // =========================================================================
+        function renderParentsGrid() {
+            const grid = document.getElementById('parentNumbersGrid');
+            grid.innerHTML = '';
+            for (let n = 0; n <= 10; n++) {
+                const isSelected = activeNumbers.includes(n);
+                const btn = document.createElement('button');
+                btn.textContent = n;
+                btn.className = isSelected
+                    ? "py-2.5 rounded-xl font-bold text-lg bg-purple-500 text-white border-b-4 border-purple-700 shadow-sm transition transform active:scale-95"
+                    : "py-2.5 rounded-xl font-bold text-lg bg-slate-100 text-slate-400 border-b-4 border-slate-200 hover:bg-slate-200 transition";
+                
+                btn.onclick = () => {
+                    if (activeNumbers.includes(n)) {
+                        if (activeNumbers.length > 2) {
+                            activeNumbers = activeNumbers.filter(item => item !== n);
+                        } else {
+                            setFeedback("Deixe pelo menos 2 números ativos para brincar!", "💡", "warn");
+                        }
+                    } else {
+                        activeNumbers.push(n);
+                        activeNumbers.sort((a, b) => a - b);
+                    }
+                    renderParentsGrid();
+                    refreshCurrentMode();
+                };
+                grid.appendChild(btn);
+            }
+        }
+
+        document.getElementById('toggleParentsBtn').onclick = () => {
+            const panel = document.getElementById('parentsPanel');
+            panel.classList.toggle('hidden');
+            renderParentsGrid();
+        };
+        document.getElementById('closeParentsBtn').onclick = () => {
+            document.getElementById('parentsPanel').classList.add('hidden');
+        };
+        document.getElementById('presetRecommended').onclick = () => {
+            activeNumbers = [0, 2, 4, 5, 6, 7, 8, 9];
+            renderParentsGrid();
+            refreshCurrentMode();
+        };
+        document.getElementById('presetOnlyNew').onclick = () => {
+            activeNumbers = [0, 4, 5, 6, 7, 9];
+            renderParentsGrid();
+            refreshCurrentMode();
+        };
+        document.getElementById('presetAll').onclick = () => {
+            activeNumbers = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+            renderParentsGrid();
+            refreshCurrentMode();
+        };
+        document.getElementById('showVisualHintToggle').onchange = (e) => {
+            showVisualHintInHunt = e.target.checked;
+            if (currentTab === 'hunt') renderHuntCard();
+        };
+        document.getElementById('repeatVoiceBtn').onclick = () => {
+            if (lastSpokenPhrase) speak(lastSpokenPhrase);
+        };
+
+        // =========================================================================
+        // 5. MODO 1: CONTAR E ACHAR (QUANTIDADE -> SÍMBOLO)
+        // =========================================================================
+        function startCountRound(previousTarget = null) {
+            isTransitioning = false;
+            countTappedCreatures = 0;
+
+            // Escolhe um número diferente do anterior
+            const pool = activeNumbers.filter(n => n !== previousTarget);
+            countTarget = pool[Math.floor(Math.random() * pool.length)];
+
+            const stage = document.getElementById('creaturesStage');
+            const zeroBasket = document.getElementById('zeroEmptyBasket');
+            const promptLabel = document.getElementById('countPromptLabel');
+
+            stage.innerHTML = '';
+
+            if (countTarget === 0) {
+                stage.classList.add('hidden');
+                promptLabel.classList.add('hidden');
+                zeroBasket.classList.remove('hidden');
+                zeroBasket.classList.add('flex');
+                setFeedback("Olha a cestinha vazia! Qual número é o zero?", "🧺", "neutral");
+                speak("Olha a cestinha vazia! Não tem nenhum bichinho. Qual número mostra o zero?");
+            } else {
+                stage.classList.remove('hidden');
+                promptLabel.classList.remove('hidden');
+                zeroBasket.classList.add('hidden');
+                zeroBasket.classList.remove('flex');
+
+                const creatureKeys = Object.keys(SVG_CREATURES).filter(k => k !== 'star');
+                const chosenCreature = creatureKeys[Math.floor(Math.random() * creatureKeys.length)];
+
+                for (let i = 0; i < countTarget; i++) {
+                    const wrapper = document.createElement('button');
+                    wrapper.className = "relative p-2 bg-white rounded-2xl shadow-sm border-2 border-sky-100 hover:scale-110 transition transform active:scale-95 pop-in flex flex-col items-center";
+                    wrapper.style.animationDelay = `${i * 0.06}s`;
+                    wrapper.innerHTML = `
+                        ${SVG_CREATURES[chosenCreature]}
+                        <span class="count-badge hidden absolute -top-2 -right-2 w-6 h-6 rounded-full bg-purple-500 text-white text-xs font-bold flex items-center justify-center shadow"></span>
+                    `;
+                    wrapper.dataset.counted = "false";
+
+                    // Permite à Isabela tocar em cada bichinho para contar em voz alta!
+                    wrapper.onclick = () => {
+                        if (wrapper.dataset.counted === "false") {
+                            wrapper.dataset.counted = "true";
+                            countTappedCreatures++;
+                            playTone('tap', countTappedCreatures - 1);
+                            const badge = wrapper.querySelector('.count-badge');
+                            badge.textContent = countTappedCreatures;
+                            badge.classList.remove('hidden');
+                            wrapper.classList.add('border-purple-400', 'bg-purple-50');
+                            speak(String(countTappedCreatures));
+                        } else {
+                            playTone('tap', 0);
+                        }
+                    };
+                    stage.appendChild(wrapper);
+                }
+
+                setFeedback("Conte os bichinhos e toque no número certo!", "🐰", "neutral");
+                speak("Conte quantos bichinhos tem aqui, e toque no número certo!");
+            }
+
+            // Gera 4 opções de símbolos numéricos (1 correta + 3 distratores)
+            let options = [countTarget];
+            let distractorsPool = activeNumbers.filter(n => n !== countTarget);
+            if (distractorsPool.length < 3) {
+                distractorsPool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => n !== countTarget);
+            }
+            distractorsPool.sort(() => Math.random() - 0.5);
+            options = options.concat(distractorsPool.slice(0, 3));
+            options.sort(() => Math.random() - 0.5);
+
+            const optionsGrid = document.getElementById('countOptionsGrid');
+            optionsGrid.innerHTML = '';
+
+            options.forEach(num => {
+                const btn = document.createElement('button');
+                btn.dataset.num = num;
+                btn.className = "py-5 sm:py-6 rounded-3xl bg-white hover:bg-purple-50 border-4 border-purple-200 border-b-8 hover:border-purple-400 text-4xl sm:text-5xl font-bold text-purple-600 shadow-md transition transform active:scale-95 flex items-center justify-center";
+                btn.textContent = num;
+                btn.onclick = () => handleCountAnswer(num, btn);
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function handleCountAnswer(selectedNum, btnElement) {
+            if (isTransitioning) return;
+
+            if (selectedNum === countTarget) {
+                isTransitioning = true;
+                playTone('success');
+                btnElement.className = "py-5 sm:py-6 rounded-3xl bg-emerald-400 border-4 border-emerald-600 border-b-8 text-4xl sm:text-5xl font-bold text-white shadow-lg scale-105 transition flex items-center justify-center";
+
+                confetti({ particleCount: 90, spread: 70, origin: { y: 0.65 } });
+
+                const info = NUMBER_INFO[countTarget];
+                const praise = countTarget === 0
+                    ? `Isso mesmo! Zero! A cestinha está vazia!`
+                    : `Parabéns Isabela! Tem ${countTarget} bichinhos! Esse é o número ${info.name}!`;
+
+                setFeedback(`🎉 Muito bem! Esse é o número ${countTarget} (${info.name})!`, "🌟", "success");
+                speak(praise, () => {
+                    startCountRound(countTarget);
+                });
+            } else {
+                playTone('gentle_try_again');
+                btnElement.classList.add('gentle-shake', 'bg-amber-50', 'border-amber-300', 'text-amber-600');
+                setTimeout(() => btnElement.classList.remove('gentle-shake'), 450);
+
+                const wrongName = NUMBER_INFO[selectedNum].name;
+                setFeedback(`Esse é o ${selectedNum} (${wrongName}). Conte os bichinhos de novo!`, "💛", "warn");
+                speak(`Esse é o ${wrongName}. Vamos contar os bichinhos de novo!`);
+            }
+        }
+
+        // =========================================================================
+        // 6. MODO 2: CAÇA AO NÚMERO (OUÇA E ACHE NO TECLADO / TELA)
+        // =========================================================================
+        function startHuntRound(previousTarget = null) {
+            isTransitioning = false;
+            huntWrongAttempts = 0;
+
+            // Filtra apenas 0 a 9 para bater 1-para-1 com as teclas do teclado físico
+            const singleDigits = activeNumbers.filter(n => n >= 0 && n <= 9);
+            const pool = singleDigits.filter(n => n !== previousTarget);
+            huntTarget = pool.length > 0 ? pool[Math.floor(Math.random() * pool.length)] : singleDigits[0];
+
+            document.getElementById('huntVisualScaffold').classList.add('hidden');
+            renderHuntCard();
+            renderHuntKeypad();
+
+            const info = NUMBER_INFO[huntTarget];
+            setFeedback(`Cadê o número ${info.name}? Ache no teclado!`, "🔍", "neutral");
+            speak(`Isabela, cadê o número ${info.name}?`);
+        }
+
+        function renderHuntCard() {
+            const card = document.getElementById('huntTargetCard');
+            card.textContent = showVisualHintInHunt ? huntTarget : "?";
+            card.onclick = () => {
+                const info = NUMBER_INFO[huntTarget];
+                speak(`Procure o número ${info.name}`);
+            };
+        }
+
+        function renderHuntKeypad() {
+            const keypad = document.getElementById('huntKeypad');
+            keypad.innerHTML = '';
+
+            // Ordem natural 1 a 9 e 0 no final (igual teclado ou telefone infantil)
+            const keysOrder = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+            keysOrder.forEach(num => {
+                const btn = document.createElement('button');
+                btn.id = `hunt-key-${num}`;
+                btn.className = "py-3.5 sm:py-4 rounded-2xl bg-white hover:bg-amber-50 border-2 border-slate-200 border-b-4 text-2xl sm:text-3xl font-bold text-slate-700 shadow-sm transition transform active:scale-95";
+                btn.textContent = num;
+                btn.onclick = () => handleHuntInput(num);
+                keypad.appendChild(btn);
+            });
+        }
+
+        function showHuntVisualAid() {
+            const scaffold = document.getElementById('huntVisualScaffold');
+            const dotsContainer = document.getElementById('huntScaffoldDots');
+            dotsContainer.innerHTML = '';
+
+            if (huntTarget === 0) {
+                dotsContainer.innerHTML = `<span class="text-sm font-bold text-amber-800 bg-white px-3 py-1 rounded-xl border border-amber-200">Zero é nenhuma bolinha!</span>`;
+            } else {
+                for (let i = 0; i < huntTarget; i++) {
+                    const dot = document.createElement('span');
+                    dot.className = "w-7 h-7 rounded-full bg-amber-400 text-white font-bold text-xs flex items-center justify-center shadow-sm";
+                    dot.textContent = i + 1;
+                    dotsContainer.appendChild(dot);
+                }
+            }
+            scaffold.classList.remove('hidden');
+        }
+
+        function handleHuntInput(num) {
+            if (isTransitioning) return;
+
+            const keyBtn = document.getElementById(`hunt-key-${num}`);
+            const info = NUMBER_INFO[huntTarget];
+
+            if (num === huntTarget) {
+                isTransitioning = true;
+                playTone('success');
+
+                // Revela o número no cartão central caso estivesse oculto
+                const card = document.getElementById('huntTargetCard');
+                card.textContent = huntTarget;
+
+                if (keyBtn) {
+                    keyBtn.className = "py-3.5 sm:py-4 rounded-2xl bg-emerald-400 border-2 border-emerald-600 border-b-4 text-2xl sm:text-3xl font-bold text-white shadow-md scale-105 transition";
+                }
+
+                confetti({ particleCount: 90, spread: 70, origin: { y: 0.65 } });
+                setFeedback(`🎉 Achou! Esse é o número ${huntTarget} (${info.name})!`, "⭐", "success");
+                speak(`Muito bem! Você achou o número ${info.name}!`, () => {
+                    startHuntRound(huntTarget);
+                });
+            } else {
+                huntWrongAttempts++;
+                playTone('gentle_try_again');
+
+                if (keyBtn) {
+                    keyBtn.classList.add('gentle-shake', 'bg-rose-50', 'border-rose-300', 'text-rose-500');
+                    setTimeout(() => keyBtn.classList.remove('gentle-shake'), 450);
+                }
+
+                const wrongInfo = NUMBER_INFO[num];
+                setFeedback(`Esse é o ${num} (${wrongInfo.name}). Procure o ${info.name}!`, "🔎", "warn");
+                speak(`Esse é o ${wrongInfo.name}. Vamos procurar o ${info.name}!`);
+
+                // Após 2 erros, ativa apoio visual com bolinhas numeradas para ela contar
+                if (huntWrongAttempts >= 2) {
+                    showHuntVisualAid();
+                }
+            }
+        }
+
+        // =========================================================================
+        // 7. MODO 3: EXPLORAR NÚMEROS (0 A 10 LIVRE)
+        // =========================================================================
+        function initExploreMode() {
+            const bar = document.getElementById('exploreSelectorBar');
+            bar.innerHTML = '';
+
+            for (let n = 0; n <= 10; n++) {
+                const btn = document.createElement('button');
+                btn.id = `explore-btn-${n}`;
+                btn.textContent = n;
+                btn.className = "py-2.5 sm:py-3 rounded-2xl font-bold text-lg sm:text-xl bg-white border-2 border-emerald-200 border-b-4 text-emerald-700 hover:bg-emerald-50 transition transform active:scale-95";
+                btn.onclick = () => selectExploreNumber(n, true);
+                bar.appendChild(btn);
+            }
+
+            selectExploreNumber(exploreSelected, false);
+        }
+
+        function selectExploreNumber(num, shouldSpeak = true) {
+            exploreSelected = num;
+            const info = NUMBER_INFO[num];
+
+            // Atualiza destaque dos botões
+            for (let n = 0; n <= 10; n++) {
+                const btn = document.getElementById(`explore-btn-${n}`);
+                if (!btn) continue;
+                if (n === num) {
+                    btn.className = "py-2.5 sm:py-3 rounded-2xl font-bold text-lg sm:text-xl bg-emerald-500 border-2 border-emerald-700 border-b-4 text-white shadow-md scale-105 transition";
+                } else {
+                    btn.className = "py-2.5 sm:py-3 rounded-2xl font-bold text-lg sm:text-xl bg-white border-2 border-emerald-200 border-b-4 text-emerald-700 hover:bg-emerald-50 transition";
+                }
+            }
+
+            const bigNum = document.getElementById('exploreBigNumber');
+            bigNum.classList.remove('pop-in');
+            void bigNum.offsetWidth; // Reinicia animação
+            bigNum.classList.add('pop-in');
+            bigNum.textContent = num;
+
+            document.getElementById('exploreNumberName').textContent = info.name.toUpperCase();
+            document.getElementById('exploreShapeHint').textContent = info.hint;
+
+            const container = document.getElementById('exploreCreaturesContainer');
+            container.innerHTML = '';
+
+            if (num === 0) {
+                container.innerHTML = `
+                    <div class="flex flex-col items-center text-slate-400">
+                        <span class="text-4xl mb-1">🧺</span>
+                        <span class="text-sm font-bold">Zero = Nenhum bichinho!</span>
+                    </div>
+                `;
+            } else {
+                const svg = SVG_CREATURES[info.creature] || SVG_CREATURES.star;
+                for (let i = 0; i < num; i++) {
+                    const item = document.createElement('div');
+                    item.className = "pop-in flex flex-col items-center";
+                    item.style.animationDelay = `${i * 0.04}s`;
+                    item.innerHTML = `
+                        ${svg}
+                        <span class="text-xs font-bold text-emerald-700 bg-emerald-100 px-2 rounded-full mt-0.5">${i + 1}</span>
+                    `;
+                    container.appendChild(item);
+                }
+            }
+
+            setFeedback(`Número ${num}: ${info.name}!`, "🎨", "neutral");
+            if (shouldSpeak) {
+                playTone('tap', num);
+                const cleanHint = info.hint.replace(/^[^\wÀ-ÿ]+/, '');
+                speak(`Número ${info.name}. ${cleanHint}`);
+            }
+        }
+
+        // =========================================================================
+        // 8. NAVEGAÇÃO ENTRE ABAS E SUPORTE A TECLADO FÍSICO
+        // =========================================================================
+        function switchTab(tab) {
+            currentTab = tab;
+            window.speechSynthesis && window.speechSynthesis.cancel();
+
+            const tabCount = document.getElementById('tabCount');
+            const tabHunt = document.getElementById('tabHunt');
+            const tabExplore = document.getElementById('tabExplore');
+
+            const secCount = document.getElementById('sectionCount');
+            const secHunt = document.getElementById('sectionHunt');
+            const secExplore = document.getElementById('sectionExplore');
+
+            // Reset estilos das abas
+            tabCount.className = "py-3 px-2 sm:px-4 rounded-2xl font-bold text-sm sm:text-base shadow-sm transition active:scale-95 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-white text-purple-700 border-b-4 border-purple-200 hover:bg-purple-50";
+            tabHunt.className = "py-3 px-2 sm:px-4 rounded-2xl font-bold text-sm sm:text-base shadow-sm transition active:scale-95 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-white text-amber-700 border-b-4 border-amber-200 hover:bg-amber-50";
+            tabExplore.className = "py-3 px-2 sm:px-4 rounded-2xl font-bold text-sm sm:text-base shadow-sm transition active:scale-95 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-white text-emerald-700 border-b-4 border-emerald-200 hover:bg-emerald-50";
+
+            secCount.classList.add('hidden');
+            secHunt.classList.add('hidden');
+            secExplore.classList.add('hidden');
+
+            if (tab === 'count') {
+                tabCount.className = "py-3 px-2 sm:px-4 rounded-2xl font-bold text-sm sm:text-base shadow-md transition active:scale-95 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-purple-500 text-white border-b-4 border-purple-700";
+                secCount.classList.remove('hidden');
+                startCountRound();
+            } else if (tab === 'hunt') {
+                tabHunt.className = "py-3 px-2 sm:px-4 rounded-2xl font-bold text-sm sm:text-base shadow-md transition active:scale-95 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-amber-400 text-amber-950 border-b-4 border-amber-600";
+                secHunt.classList.remove('hidden');
+                startHuntRound();
+            } else if (tab === 'explore') {
+                tabExplore.className = "py-3 px-2 sm:px-4 rounded-2xl font-bold text-sm sm:text-base shadow-md transition active:scale-95 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 bg-emerald-500 text-white border-b-4 border-emerald-700";
+                secExplore.classList.remove('hidden');
+                initExploreMode();
+            }
+        }
+
+        function refreshCurrentMode() {
+            switchTab(currentTab);
+        }
+
+        document.getElementById('tabCount').onclick = () => switchTab('count');
+        document.getElementById('tabHunt').onclick = () => switchTab('hunt');
+        document.getElementById('tabExplore').onclick = () => switchTab('explore');
+
+        // Escuta teclas numéricas (0 a 9) do teclado físico
+        window.addEventListener('keydown', (e) => {
+            if (/^[0-9]$/.test(e.key)) {
+                const num = parseInt(e.key, 10);
+                if (currentTab === 'hunt') {
+                    handleHuntInput(num);
+                } else if (currentTab === 'explore') {
+                    selectExploreNumber(num, true);
+                } else if (currentTab === 'count') {
+                    const btn = document.querySelector(`#countOptionsGrid button[data-num="${num}"]`);
+                    if (btn) handleCountAnswer(num, btn);
+                }
+            }
+        });
+
+        // Inicialização
+        window.onload = () => {
+            switchTab('count');
+        };
+    </script>
+</body>
+</html>

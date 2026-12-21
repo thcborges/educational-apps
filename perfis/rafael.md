@@ -1,0 +1,68 @@
+# Perfil Pedagógico — Rafael
+
+> Arquivo vivo para orientar a criação e evolução de exercícios para o Rafael. Atualize sempre que houver novos avanços, interesses ou avaliações da professora.
+
+## Dados Gerais
+
+- **Nome:** Rafael
+- **Idade:** 5 anos
+- **Perfil de aprendizagem:** muito curioso, com grande vontade de aprender e ritmo muito rápido (costuma dominar e esgotar rapidamente os aplicativos).
+- **Estágio pedagógico atual (avaliação da professora):** em transição da **escrita silábica com valor sonoro** para a **silábico-alfabética**.
+
+## Base Já Trabalhada com o Pai
+
+### 1. Dicionário Rafael (exercício pai e filho de leitura)
+
+Exercício feito em conjunto para aprender a ler, trabalhando palavras em **CAIXA ALTA** separadas por sílabas, cobrindo sistematicamente quase todas as famílias silábicas simples (CV) e já introduzindo diversas complexidades:
+
+- **Famílias trabalhadas:**
+  - `B` (`BA/BE/BI/BO/BU`)
+  - `C` (`CA/CE/CI/CO/CU`)
+  - `D` (`DA/DE/DI/DO/DU`)
+  - `F` (`FA/FE/FI/FO/FU`)
+  - `G` (`GA/GE/GI/GO/GU`)
+  - `H` mudo inicial (`HULK`, `HERÓI`, `HOMEM`, `HELICÓPTERO`, `HIPOPÓTAMO`, `HOSPITAL`, `HAMBÚRGUER`)
+  - `J`, `L`, `M`, `N`, `P`
+  - `Q` (`QUA/QUE/QUI`)
+  - `R` (inicial forte, intervocálico brando e `RR`)
+  - `S` (inicial, intervocálico com som de `Z` e `SS`)
+  - `T`, `V`, `X`, `Z`
+  - Terminações nasais: `ÃO`, `Ã`, `ÃE` (ex.: `MÃO`, `AVIÃO`, `MAÇÃ`, `ÍMÃ`, `MAMÃE`)
+- **Contato prévio no dicionário com dígrafos, sílabas travadas e encontros consonantais:** `COELHO`, `MILHO`, `MINHOCA`, `ARANHA`, `NINHO`, `TELHA`, `TOALHA`, `ORELHA`, `DINOSSAURO`, `PÁSSARO`, `GARFO`, `PORTA`, `PORCO`, `CIRCO`, `CINTO`, `DENTE`, `DIAMANTE`, `MORANGO`, `VULCÃO`, `AZUL`, `BICICLETA`, `LIVRO`, `TIGRE`, `ZEBRA`, `XADREZ`, `QUATRO`, `QUADRO`, `QUEBRA-CABEÇA`.
+
+### 2. Aplicativo atual: Laboratório de Sílabas do Rafael
+
+- **Arquivo:** [`../laborat_rio_de_s_labas_do_rafael.html`](../laborat_rio_de_s_labas_do_rafael.html)
+- **Status:** dominou tudo muito rápido e já esgotou o conteúdo disponível.
+- **Conteúdos cobertos:**
+  - Dígrafos com "H" intrometido (`LH`, `NH`, `CH`) com pares mínimos.
+  - Vogal na frente / sílabas travadas (`AR/ER/IR/OR/UR`, `AS/ES/IS/OS/US`, `AN/AM` com regra `M antes de P e B`, `AL/EL/IL/OL/UL`).
+  - Super-amigos (`QU`, `R` vs `RR`, `S` vs `SS`).
+  - Desafio de completar sílaba (14 palavras) e oficina livre pai e filho com caderno de descobertas em `localStorage`.
+
+## Universo de Interesses (para contextualizar palavras e temas)
+
+- **Animais e dinossauros:** dinossauro, tubarão, tigre, zebra, gorila, jacaré, hipopótamo, girafa, tucano, lobo, urso, aranha, minhoca, coelho, dálmata.
+- **Heróis, aventura e fantasia:** Hulk, herói, ninja, Zorro, duende, múmia, robô, castelo, espada, vulcão, diamante.
+- **Veículos e profissões:** helicóptero, caminhão, bombeiro, ambulância, foguete, navio, avião, bicicleta, moto, jipe, fusca, jet-ski, xerife.
+- **Brincadeiras, música e comidas:** pula-pula, quebra-cabeça, dominó, xadrez, violão, pizza, hambúrguer, morango, melancia, jujuba, queijo, abacaxi.
+
+## Diretrizes e Próximos Passos Pedagógicos (para futuras expansões)
+
+- **Prioridade principal:** expandir **muito a quantidade e a variedade de exercícios** para acompanhar o ritmo acelerado e a curiosidade do Rafael.
+- **Próximos desafios fonológicos e ortográficos naturais:**
+  - Encontros consonantais: `BR/CR/DR/FR/GR/PR/TR/VR` e `BL/CL/FL/GL/PL`.
+  - Consolidação e prática intensiva de `CH/LH/NH`, `R/RR`, `S/SS`, `C/QU`, `G/GU`, `C/Ç`, `M antes de P/B`, sílabas terminadas em `R/S/L/N/M`, ditongos e nasais (`ÃO/ÃE/ÕES/EI/OU`).
+  - Escrita completa da palavra (análise de todas as letras de cada sílaba) e leitura autônoma sem pista visual prévia.
+- **Ideias de mecânicas variadas:**
+  - Ditado com áudio (montar por sílabas ou digitar letra a letra no teclado).
+  - Leitura → escolha da imagem/emoji correspondente.
+  - Detetive de letras ou sílabas faltantes.
+  - Duelos de sons/grafias (`R` vs `RR`, `S` vs `SS`, `N` vs `M`, `LH` vs `L`, `NH` vs `N`, `CH` vs `C`, etc.).
+  - Caça-palavras infantil em CAIXA ALTA.
+  - Montagem e leitura de frases curtas (3 a 6 palavras em CAIXA ALTA).
+- **Progressão de apoio visual:** permitir reduzir gradualmente o destaque de cores (*scaffolding* fonético) conforme o nível aumenta.
+
+## Histórico de Evolução
+
+- **2026-12-21:** Perfil criado. Transição de silábica com valor sonoro para silábico-alfabética (avaliação da professora). Dicionário pai e filho concluído como base de leitura e conteúdo atual do Laboratório de Sílabas totalmente dominado.

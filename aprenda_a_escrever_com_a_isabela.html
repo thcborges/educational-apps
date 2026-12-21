@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aprenda a Escrever com a Isabela!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka para um visual infantil e amigável -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Confetti JS paraemorar acertos -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <!-- Tone.js para efeitos sonoros musicais e alegres -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Fredoka', cursive, sans-serif;
+            background: linear-gradient(135deg, #fef6f9 0%, #e0f2fe 100%);
+            min-height: 100vh;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .bouncy {
+            animation: bounce 2s infinite ease-in-out;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .wiggle {
+            animation: wiggle 0.5s ease-in-out infinite;
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+        .pulse-soft {
+            animation: pulseSoft 1.5s infinite ease-in-out;
+        }
+        @keyframes pulseSoft {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between p-4 min-h-screen text-slate-700">
+
+    <!-- CABEÇALHO -->
+    <header class="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between bg-white/80 backdrop-blur-md p-4 rounded-3xl shadow-lg border-2 border-pink-100 gap-4 mb-4">
+        <div class="flex items-center gap-3">
+            <!-- Coelhinho SVG Fofo Animado -->
+            <div class="w-14 h-14 bg-pink-100 rounded-full flex items-center justify-center p-1 shadow-inner bouncy">
+                <svg viewBox="0 0 100 100" class="w-12 h-12">
+                    <!-- Orelhas -->
+                    <ellipse cx="35" cy="25" rx="8" ry="20" fill="#fbcfe8" />
+                    <ellipse cx="65" cy="25" rx="8" ry="20" fill="#fbcfe8" />
+                    <!-- Cabeça -->
+                    <circle cx="50" cy="55" r="28" fill="#fff1f2" stroke="#fda4af" stroke-width="3"/>
+                    <!-- Olhos -->
+                    <circle cx="40" cy="50" r="3.5" fill="#475569"/>
+                    <circle cx="60" cy="50" r="3.5" fill="#475569"/>
+                    <!-- Focinho -->
+                    <polygon points="47,56 53,56 50,60" fill="#f43f5e"/>
+                    <!-- Bochechas -->
+                    <circle cx="32" cy="57" r="4" fill="#fbcfe8" opacity="0.8"/>
+                    <circle cx="68" cy="57" r="4" fill="#fbcfe8" opacity="0.8"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-pink-500 tracking-wide drop-shadow-sm">Hora de Escrever!</h1>
+                <p class="text-xs sm:text-sm text-slate-400 font-semibold">Vamos aprender as letrinhas com carinho ✨</p>
+            </div>
+        </div>
+
+        <!-- CONFIGURAÇÃO DA PALAVRA / NOME -->
+        <div class="flex items-center gap-2 bg-pink-50/80 p-2 rounded-2xl border border-pink-200 w-full sm:w-auto justify-center">
+            <label for="wordInput" class="text-sm font-bold text-pink-600 pl-2">Palavra:</label>
+            <input type="text" id="wordInput" value="ISABELA" 
+                class="bg-white px-3 py-1.5 rounded-xl border-2 border-pink-200 uppercase font-bold text-lg text-center text-pink-600 focus:outline-none focus:border-pink-400 w-36 shadow-sm"
+                maxlength="10" title="Digite a palavra que deseja treinar">
+            <button id="saveWordBtn" class="bg-pink-400 hover:bg-pink-500 text-white font-bold px-4 py-1.5 rounded-xl shadow transition transform active:scale-95">
+                OK!
+            </button>
+        </div>
+    </header>
+
+    <!-- NAVEGAÇÃO ENTRE MODOS -->
+    <nav class="flex gap-3 mb-4 w-full max-w-4xl justify-center">
+        <button id="mode1Btn" class="flex-1 max-w-xs py-3 px-6 rounded-2xl font-bold text-base sm:text-lg shadow-md transition transform active:scale-95 flex items-center justify-center gap-2 bg-pink-500 text-white border-b-4 border-pink-700">
+            🧩 Monte o Nome
+        </button>
+        <button id="mode2Btn" class="flex-1 max-w-xs py-3 px-6 rounded-2xl font-bold text-base sm:text-lg shadow-md transition transform active:scale-95 flex items-center justify-center gap-2 bg-amber-400 text-amber-900 border-b-4 border-amber-600">
+            ⌨️ Jogo do Teclado
+        </button>
+    </nav>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="w-full max-w-4xl bg-white/90 backdrop-blur-md rounded-3xl shadow-xl border-2 border-pink-100 p-6 flex flex-col items-center justify-center relative overflow-hidden min-h-[420px] mb-4">
+        
+        <!-- MODO 1: MONTE O NOME -->
+        <section id="mode1Section" class="w-full flex flex-col items-center justify-center space-y-8">
+            <div class="text-center">
+                <h2 id="mode1Instruction" class="text-xl sm:text-2xl font-bold text-pink-600 mb-1">Arraste ou clique nas letras na ordem certa!</h2>
+                <p class="text-sm text-slate-400">Monte a palavrinha preenchendo os espaços em branco.</p>
+            </div>
+
+            <!-- Espaços vazios do nome (Slots de destino) -->
+            <div id="targetSlotsContainer" class="flex flex-wrap justify-center gap-3 my-4">
+                <!-- Preenchido via JavaScript -->
+            </div>
+
+            <!-- Letras embaralhadas para escolha -->
+            <div class="w-full bg-pink-50/60 p-6 rounded-3xl border border-pink-200 flex flex-col items-center">
+                <p class="text-xs font-bold uppercase tracking-wider text-pink-400 mb-3">Letras Disponíveis:</p>
+                <div id="sourceLettersContainer" class="flex flex-wrap justify-center gap-3">
+                    <!-- Preenchido via JavaScript -->
+                </div>
+            </div>
+
+            <button id="resetMode1Btn" class="mt-2 text-sm text-pink-500 hover:text-pink-700 font-bold underline transition">
+                🔄 Recomeçar este desafio
+            </button>
+        </section>
+
+        <!-- MODO 2: JOGO DO TECLADO -->
+        <section id="mode2Section" class="w-full flex flex-col items-center justify-center space-y-6 hidden">
+            <div class="text-center">
+                <h2 class="text-xl sm:text-2xl font-bold text-amber-600 mb-1">Ache a tecla da letra brilhando!</h2>
+                <p class="text-sm text-slate-400">Olhe para o teclado na tela ou no seu computador.</p>
+            </div>
+
+            <!-- Display da palavra com a letra atual destacada -->
+            <div id="keyboardWordDisplay" class="flex flex-wrap justify-center gap-3 my-2">
+                <!-- Preenchido via JavaScript -->
+            </div>
+
+            <!-- Gatinho animado que dá dicas -->
+            <div class="flex items-center gap-3 bg-amber-50 px-4 py-2 rounded-2xl border border-amber-200">
+                <div class="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center p-1 bouncy">
+                    <svg viewBox="0 0 100 100" class="w-8 h-8">
+                        <polygon points="25,35 40,50 20,55" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+                        <polygon points="75,35 60,50 80,55" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+                        <circle cx="50" cy="55" r="28" fill="#fffbeb" stroke="#d97706" stroke-width="3"/>
+                        <circle cx="40" cy="50" r="3.5" fill="#78350f"/>
+                        <circle cx="60" cy="50" r="3.5" fill="#78350f"/>
+                        <path d="M 46 58 Q 50 62 54 58" stroke="#78350f" stroke-width="2" fill="none"/>
+                        <line x1="35" y1="58" x2="25" y2="56" stroke="#d97706" stroke-width="2"/>
+                        <line x1="35" y1="62" x2="25" y2="64" stroke="#d97706" stroke-width="2"/>
+                        <line x1="65" y1="58" x2="75" y2="56" stroke="#d97706" stroke-width="2"/>
+                        <line x1="65" y1="62" x2="75" y2="64" stroke="#d97706" stroke-width="2"/>
+                    </svg>
+                </div>
+                <span id="catMessage" class="text-sm font-bold text-amber-800">Procurando a primeira letra...</span>
+            </div>
+
+            <!-- Teclado Virtual Na Tela -->
+            <div id="virtualKeyboard" class="w-full max-w-2xl bg-amber-50/80 p-4 rounded-3xl border border-amber-200 shadow-inner flex flex-col gap-2">
+                <!-- Gerado via JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- RODAPÉ / MENSAGEM DE SUCESSO FLUTUANTE (Modais internos) -->
+    <footer class="w-full max-w-4xl text-center text-xs text-slate-400 py-2">
+        Feito com muito amor e carinho para a sua princesa brilhar! ✨
+    </footer>
+
+    <!-- SCRIPT DA APLICAÇÃO -->
+    <script>
+        // --- ESTADO GLOBAL DA APLICAÇÃO ---
+        let currentWord = "ISABELA";
+        let activeMode = 1; // 1: Monte o Nome, 2: Jogo do Teclado
+
+        // Estado do Modo 1
+        let mode1Slots = []; // Armazena a letra inserida em cada slot ou null
+        let mode1Shuffled = []; // Letras embaralhadas disponíveis
+
+        // Estado do Modo 2
+        let mode2Index = 0; // Índice da letra atual a ser encontrada
+
+        // --- SISTEMA DE SOM COM TONE.JS ---
+        let synth = null;
+        function initAudio() {
+            if (!synth) {
+                synth = new Tone.Synth({
+                    oscillator: { type: "triangle" },
+                    envelope: { attack: 0.005, decay: 0.1, sustain: 0.3, release: 0.5 }
+                }).toDestination();
+            }
+        }
+
+        function playSound(type) {
+            try {
+                initAudio();
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                if (type === 'correct') {
+                    synth.triggerAttackRelease("C5", "8n");
+                    setTimeout(() => synth.triggerAttackRelease("E5", "8n"), 100);
+                    setTimeout(() => synth.triggerAttackRelease("G5", "4n"), 200);
+                } else if (type === 'pop') {
+                    synth.triggerAttackRelease("A4", "16n");
+                } else if (type === 'error') {
+                    synth.triggerAttackRelease("G3", "8n");
+                } else if (type === 'win') {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("C4", "8n", now);
+                    synth.triggerAttackRelease("E4", "8n", now + 0.15);
+                    synth.triggerAttackRelease("G4", "8n", now + 0.3);
+                    synth.triggerAttackRelease("C5", "2n", now + 0.45);
+                }
+            } catch (e) {
+                console.log("Áudio aguardando interação do usuário.", e);
+            }
+        }
+
+        // --- UTILITÁRIOS ---
+        function sanitizeWord(str) {
+            return str.replace(/[^a-zA-ZÀ-ÿ]/g, "").toUpperCase();
+        }
+
+        // --- GERENCIAMENTO DE MODOS ---
+        const mode1Btn = document.getElementById('mode1Btn');
+        const mode2Btn = document.getElementById('mode2Btn');
+        const mode1Section = document.getElementById('mode1Section');
+        const mode2Section = document.getElementById('mode2Section');
+
+        mode1Btn.addEventListener('click', () => {
+            activeMode = 1;
+            mode1Btn.className = "flex-1 max-w-xs py-3 px-6 rounded-2xl font-bold text-base sm:text-lg shadow-md transition transform active:scale-95 flex items-center justify-center gap-2 bg-pink-500 text-white border-b-4 border-pink-700";
+            mode2Btn.className = "flex-1 max-w-xs py-3 px-6 rounded-2xl font-bold text-base sm:text-lg shadow-md transition transform active:scale-95 flex items-center justify-center gap-2 bg-amber-100 text-amber-800 border-b-4 border-amber-300";
+            mode1Section.classList.remove('hidden');
+            mode2Section.classList.add('hidden');
+            initMode1();
+        });
+
+        mode2Btn.addEventListener('click', () => {
+            activeMode = 2;
+            mode2Btn.className = "flex-1 max-w-xs py-3 px-6 rounded-2xl font-bold text-base sm:text-lg shadow-md transition transform active:scale-95 flex items-center justify-center gap-2 bg-amber-400 text-amber-900 border-b-4 border-amber-600";
+            mode1Btn.className = "flex-1 max-w-xs py-3 px-6 rounded-2xl font-bold text-base sm:text-lg shadow-md transition transform active:scale-95 flex items-center justify-center gap-2 bg-pink-100 text-pink-700 border-b-4 border-pink-300";
+            mode2Section.classList.remove('hidden');
+            mode1Section.classList.add('hidden');
+            initMode2();
+        });
+
+        // Configuração de Nova Palavra
+        const wordInput = document.getElementById('wordInput');
+        const saveWordBtn = document.getElementById('saveWordBtn');
+
+        saveWordBtn.addEventListener('click', () => {
+            const val = sanitizeWord(wordInput.value);
+            if (val.length > 0) {
+                currentWord = val;
+                wordInput.value = currentWord;
+                playSound('pop');
+                if (activeMode === 1) initMode1();
+                else initMode2();
+            } else {
+                wordInput.value = currentWord;
+            }
+        });
+
+        wordInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                saveWordBtn.click();
+            }
+        });
+
+        // --- LÓGICA DO MODO 1: MONTE O NOME ---
+        const targetSlotsContainer = document.getElementById('targetSlotsContainer');
+        const sourceLettersContainer = document.getElementById('sourceLettersContainer');
+        const resetMode1Btn = document.getElementById('resetMode1Btn');
+
+        function initMode1() {
+            mode1Slots = new Array(currentWord.length).fill(null);
+            // Embaralha as letras da palavra
+            let lettersArr = currentWord.split('');
+            // Garante que seja embaralhado
+            mode1Shuffled = lettersArr.map((letter, index) => ({ id: index, letter: letter, used: false }));
+            mode1Shuffled.sort(() => Math.random() - 0.5);
+            
+            renderMode1();
+        }
+
+        function renderMode1() {
+            // Renderiza Slots de Destino
+            targetSlotsContainer.innerHTML = '';
+            for (let i = 0; i < currentWord.length; i++) {
+                const slotDiv = document.createElement('div');
+                slotDiv.className = "w-14 h-16 sm:w-16 sm:h-20 rounded-2xl border-4 border-dashed border-pink-300 bg-pink-50/50 flex items-center justify-center text-2xl sm:text-3xl font-bold text-pink-600 shadow-inner cursor-pointer transition transform hover:scale-105";
+                
+                if (mode1Slots[i]) {
+                    slotDiv.className = "w-14 h-16 sm:w-16 sm:h-20 rounded-2xl border-4 border-pink-400 bg-white flex items-center justify-center text-2xl sm:text-3xl font-bold text-pink-600 shadow-md bouncy";
+                    slotDiv.textContent = mode1Slots[i].letter;
+                    // Clicar no slot devolve a letra para a origem
+                    slotDiv.onclick = () => {
+                        const item = mode1Shuffled.find(s => s.id === mode1Slots[i].id);
+                        if (item) item.used = false;
+                        mode1Slots[i] = null;
+                        playSound('pop');
+                        renderMode1();
+                    };
+                } else {
+                    slotDiv.textContent = "_";
+                    slotDiv.onclick = () => {
+                        // Se houver alguma letra selecionada ou podemos escolher a próxima disponível
+                    };
+                }
+                targetSlotsContainer.appendChild(slotDiv);
+            }
+
+            // Renderiza Letras de Origem
+            sourceLettersContainer.innerHTML = '';
+            mode1Shuffled.forEach((item) => {
+                const btn = document.createElement('button');
+                if (item.used) {
+                    btn.className = "w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-slate-100 border-2 border-slate-200 text-slate-300 text-xl sm:text-2xl font-bold cursor-not-allowed opacity-40";
+                    btn.disabled = true;
+                    btn.textContent = item.letter;
+                } else {
+                    btn.className = "w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-gradient-to-b from-pink-300 to-pink-400 border-b-4 border-pink-600 text-white text-xl sm:text-2xl font-bold shadow-md hover:brightness-110 active:scale-95 transition transform bouncy";
+                    btn.textContent = item.letter;
+                    btn.onclick = () => {
+                        // Achar o primeiro slot vazio
+                        const emptyIndex = mode1Slots.indexOf(null);
+                        if (emptyIndex !== -1) {
+                            mode1Slots[emptyIndex] = item;
+                            item.used = true;
+                            playSound('pop');
+                            renderMode1();
+                            checkMode1Complete();
+                        }
+                    };
+                }
+                sourceLettersContainer.appendChild(btn);
+            });
+        }
+
+        function checkMode1Complete() {
+            const currentBuilt = mode1Slots.map(s => s ? s.letter : '').join('');
+            if (currentBuilt === currentWord) {
+                playSound('win');
+                confetti({
+                    particleCount: 100,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+                document.getElementById('mode1Instruction').textContent = "🎉 PARABÉNS! Você montou direitinho!";
+            } else {
+                document.getElementById('mode1Instruction').textContent = "Arraste ou clique nas letras na ordem certa!";
+            }
+        }
+
+        resetMode1Btn.addEventListener('click', () => {
+            playSound('pop');
+            initMode1();
+            document.getElementById('mode1Instruction').textContent = "Arraste ou clique nas letras na ordem certa!";
+        });
+
+
+        // --- LÓGICA DO MODO 2: JOGO DO TECLADO ---
+        const keyboardWordDisplay = document.getElementById('keyboardWordDisplay');
+        const catMessage = document.getElementById('catMessage');
+        const virtualKeyboard = document.getElementById('virtualKeyboard');
+
+        const keyboardRows = [
+            ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+            ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+        ];
+
+        function initMode2() {
+            mode2Index = 0;
+            renderMode2();
+        }
+
+        function renderMode2() {
+            // Renderiza Display da Palavra
+            keyboardWordDisplay.innerHTML = '';
+            for (let i = 0; i < currentWord.length; i++) {
+                const charBox = document.createElement('div');
+                if (i < mode2Index) {
+                    // Letra já encontrada
+                    charBox.className = "w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-emerald-600 flex items-center justify-center text-2xl font-bold shadow-sm";
+                    charBox.textContent = currentWord[i];
+                } else if (i === mode2Index) {
+                    // Letra atual a encontrar (brilhando)
+                    charBox.className = "w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-amber-100 border-4 border-amber-400 text-amber-700 flex items-center justify-center text-2xl font-bold shadow-md pulse-soft wiggle";
+                    charBox.textContent = currentWord[i];
+                } else {
+                    // Letras futuras
+                    charBox.className = "w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-slate-50 border-2 border-slate-200 text-slate-400 flex items-center justify-center text-2xl font-bold shadow-inner";
+                    charBox.textContent = currentWord[i];
+                }
+                keyboardWordDisplay.appendChild(charBox);
+            }
+
+            // Atualiza Mensagem do Gatinho
+            if (mode2Index < currentWord.length) {
+                const targetChar = currentWord[mode2Index];
+                catMessage.textContent = `Procure e aperte a letra "${targetChar}" no teclado!`;
+            } else {
+                catMessage.textContent = `🎉 Incrível! Você achou todas as letras do nome!`;
+            }
+
+            // Renderiza Teclado Virtual
+            virtualKeyboard.innerHTML = '';
+            const targetChar = mode2Index < currentWord.length ? currentWord[mode2Index] : '';
+
+            keyboardRows.forEach(row => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = "flex justify-center gap-1 sm:gap-2";
+                row.forEach(key => {
+                    const keyBtn = document.createElement('button');
+                    let isTarget = (key === targetChar && mode2Index < currentWord.length);
+                    
+                    if (isTarget) {
+                        keyBtn.className = "w-9 h-11 sm:w-12 sm:h-14 rounded-xl bg-amber-400 text-amber-900 border-b-4 border-amber-600 font-bold text-lg sm:text-xl shadow-lg pulse-soft wiggle flex items-center justify-center cursor-pointer";
+                    } else {
+                        keyBtn.className = "w-9 h-11 sm:w-12 sm:h-14 rounded-xl bg-white text-slate-600 border-b-4 border-slate-200 font-bold text-lg sm:text-xl shadow hover:bg-slate-50 active:scale-95 transition flex items-center justify-center cursor-pointer";
+                    }
+                    keyBtn.textContent = key;
+                    
+                    // Ação ao clicar na tecla virtual
+                    keyBtn.onclick = () => {
+                        handleKeyPress(key);
+                    };
+
+                    rowDiv.appendChild(keyBtn);
+                });
+                virtualKeyboard.appendChild(rowDiv);
+            });
+        }
+
+        function handleKeyPress(letter) {
+            const targetChar = currentWord[mode2Index];
+            if (letter === targetChar) {
+                // Acertou a letra atual!
+                playSound('correct');
+                mode2Index++;
+                renderMode2();
+
+                if (mode2Index >= currentWord.length) {
+                    // Completou a palavra toda
+                    playSound('win');
+                    confetti({
+                        particleCount: 120,
+                        spread: 80,
+                        origin: { y: 0.6 }
+                    });
+                }
+            } else {
+                // Errou a tecla
+                playSound('error');
+                // Dá um pequeno destaque visual no erro se necessário
+            }
+        }
+
+        // --- SUPORTE AO TECLADO FÍSICO DO COMPUTADOR ---
+        window.addEventListener('keydown', (e) => {
+            if (activeMode === 2) {
+                const key = e.key.toUpperCase();
+                if (/^[A-ZÀ-ÿ]$/.test(key)) {
+                    handleKeyPress(key);
+                }
+            }
+        });
+
+        // --- INICIALIZAÇÃO ---
+        window.onload = () => {
+            initMode1();
+        };
+    </script>
+</body>
+</html>

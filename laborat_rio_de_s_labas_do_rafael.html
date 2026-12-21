@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LABORATÓRIO DE SÍLABAS DO RAFAEL</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka & Nunito para leitura infantil redondinha e clara -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        lab: {
+                            bg: '#F0F7FF',
+                            vowel: '#FF5964',      // Vermelho coral vibrante para Vogais
+                            consonant: '#386FA4',  // Azul para Consoantes
+                            magic: '#8B5CF6',      // Roxo mágico para Encontros (LH, NH, CH, AR, AS...)
+                            pb: '#F59E0B',         // Amarelo ouro para os irmãos P e B
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #F0F7FF;
+            background-image: radial-gradient(#CBD5E1 1.2px, transparent 1.2px);
+            background-size: 24px 24px;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-kid {
+            font-family: 'Fredoka', sans-serif;
+            letter-spacing: 0.04em;
+        }
+
+        /* Botões Táteis 3D estilo brinquedo educativo */
+        .btn-3d {
+            transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        .btn-3d-purple {
+            box-shadow: 0 6px 0 #5B21B6;
+        }
+        .btn-3d-purple:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #5B21B6;
+        }
+
+        .btn-3d-amber {
+            box-shadow: 0 6px 0 #B45309;
+        }
+        .btn-3d-amber:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #B45309;
+        }
+
+        .btn-3d-emerald {
+            box-shadow: 0 6px 0 #047857;
+        }
+        .btn-3d-emerald:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #047857;
+        }
+
+        .btn-3d-blue {
+            box-shadow: 0 6px 0 #1D4ED8;
+        }
+        .btn-3d-blue:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #1D4ED8;
+        }
+
+        /* Animações de encaixe de sílabas */
+        @keyframes popIn {
+            0% { transform: scale(0.7); opacity: 0; }
+            70% { transform: scale(1.08); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.5); }
+            50% { box-shadow: 0 0 0 12px rgba(139, 92, 246, 0); }
+        }
+        .magic-glow {
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        /* Confetes simples em Canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Scrollbar amigável */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E2E8F0;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94A3B8;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 pb-16">
+
+    <!-- Canvas de Celebração -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- CABEÇALHO DO LABORATÓRIO -->
+    <header class="bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Logo e Título -->
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-yellow-400 text-indigo-950 flex items-center justify-center text-3xl shadow-md animate-float">
+                    🧪
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="bg-yellow-300 text-indigo-950 text-xs font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">FASE SILÁBICO-ALFABÉTICA</span>
+                    </div>
+                    <h1 class="font-kid text-2xl sm:text-3xl font-bold tracking-wide uppercase">
+                        LABORATÓRIO DE SÍLABAS DO RAFAEL
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Controles de Voz e Conquistas -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Legenda Rápida de Cores -->
+                <div class="hidden lg:flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-xl text-xs font-bold uppercase">
+                    <span class="inline-block w-3 h-3 rounded-full bg-rose-500"></span> VOGAL
+                    <span class="inline-block w-3 h-3 rounded-full bg-sky-500 ml-1"></span> CONSOANTE
+                    <span class="inline-block w-3 h-3 rounded-full bg-purple-400 ml-1"></span> SOM MÁGICO
+                </div>
+
+                <!-- Botão Caderno de Descobertas -->
+                <button onclick="switchModule('descobertas')" class="btn-3d bg-amber-400 hover:bg-amber-300 text-indigo-950 font-kid font-bold px-4 py-2 rounded-2xl flex items-center gap-2 text-sm sm:text-base uppercase">
+                    <i class="ph-fill ph-star text-xl text-amber-700"></i>
+                    <span>DESCOBERTAS</span>
+                    <span id="header-discovery-count" class="bg-indigo-950 text-amber-300 px-2 py-0.5 rounded-full text-xs">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- BARRA DE NAVEGAÇÃO DOS MÓDULOS (ABAS DE MISSÃO) -->
+        <div class="bg-indigo-950/40 backdrop-blur-md border-t border-white/15">
+            <div class="max-w-6xl mx-auto px-2 sm:px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <button id="tab-mod1" onclick="switchModule('mod1')" class="nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl font-kid font-bold text-sm sm:text-base uppercase flex items-center gap-2 transition-all bg-white text-indigo-900 shadow-md">
+                    <span class="text-xl">🎩</span> 1. O "H" INTROMETIDO (CH, LH, NH)
+                </button>
+                <button id="tab-mod2" onclick="switchModule('mod2')" class="nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl font-kid font-bold text-sm sm:text-base uppercase flex items-center gap-2 transition-all text-white hover:bg-white/15">
+                    <span class="text-xl">🛝</span> 2. VOGAL NA FRENTE (AR, AS, AN, AL)
+                </button>
+                <button id="tab-mod3" onclick="switchModule('mod3')" class="nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl font-kid font-bold text-sm sm:text-base uppercase flex items-center gap-2 transition-all text-white hover:bg-white/15">
+                    <span class="text-xl">🤝</span> 3. SUPER-AMIGOS (QU, RR, SS)
+                </button>
+                <button id="tab-mod4" onclick="switchModule('mod4')" class="nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl font-kid font-bold text-sm sm:text-base uppercase flex items-center gap-2 transition-all text-white hover:bg-white/15">
+                    <span class="text-xl">🛠️</span> 4. OFICINA & DESAFIO
+                </button>
+                <button id="tab-descobertas" onclick="switchModule('descobertas')" class="nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl font-kid font-bold text-sm sm:text-base uppercase flex items-center gap-2 transition-all text-white hover:bg-white/15">
+                    <span class="text-xl">🏆</span> NOSSO DICIONÁRIO VIVO
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="max-w-6xl mx-auto px-4 pt-6 space-y-8">
+
+        <!-- ==========================================
+             MÓDULO 1: A MÁGICA DO H INTROMETIDO (CH, LH, NH)
+             ========================================== -->
+        <section id="section-mod1" class="module-section space-y-6">
+            <!-- Card da História Lúdica Pai & Filho -->
+            <div class="bg-white rounded-3xl p-6 shadow-xl border-4 border-purple-200 relative overflow-hidden">
+                <div class="flex flex-col md:flex-row items-center gap-6">
+                    <!-- Personagem H Visual -->
+                    <div class="flex-shrink-0 flex items-center gap-2 bg-purple-50 p-4 rounded-3xl border-2 border-purple-200">
+                        <div class="text-center">
+                            <span class="text-xs font-bold text-slate-400 block uppercase">SOZINHO</span>
+                            <div onclick="speakPhonetic('No começo de HULK e HERÓI, o H é tímido e fica mudinho!')" class="cursor-pointer w-16 h-20 rounded-2xl bg-slate-200 text-slate-500 flex flex-col items-center justify-center font-kid font-bold text-3xl shadow-inner hover:scale-105 transition">
+                                H
+                                <span class="text-xs">🤫 MUDO</span>
+                            </div>
+                        </div>
+                        <i class="ph-bold ph-arrow-right text-2xl text-purple-400"></i>
+                        <div class="text-center">
+                            <span class="text-xs font-bold text-purple-600 block uppercase">JUNTO COM C, L, N</span>
+                            <div onclick="speakPhonetic('Mas quando o H entra depois do C, do L ou do N, ele faz cócegas e cria um som novo!')" class="cursor-pointer w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-600 text-white flex flex-col items-center justify-center font-kid font-bold text-3xl shadow-lg hover:scale-105 transition">
+                                +H
+                                <span class="text-xs">✨ CÓCEGAS!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Texto para o Pai ler com o Rafael -->
+                    <div class="flex-1 space-y-2 text-center md:text-left">
+                        <div class="inline-flex items-center gap-2 bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-xs font-extrabold uppercase">
+                            <i class="ph-fill ph-sparkle"></i> DICA LÚDICA PARA LER COM O RAFAEL
+                        </div>
+                        <h2 class="font-kid text-2xl sm:text-3xl font-bold text-slate-800 uppercase">
+                            A MÁGICA DO "H" QUE FAZ CÓCEGAS!
+                        </h2>
+                        <p class="text-slate-600 text-base sm:text-lg font-medium leading-relaxed">
+                            "Rafael, você já sabe que no começo de <strong>HULK</strong>, <strong>HERÓI</strong> e <strong>HOMEM</strong> o <strong>H</strong> é tímido e fica mudinho! Mas quando ele se intromete no meio da sílaba e dá a mão para o <strong>C</strong>, o <strong>L</strong> ou o <strong>N</strong>, ele faz cócegas neles e muda o som!"
+                        </p>
+                    </div>
+
+                    <!-- Botão Ouvir História -->
+                    <div class="flex-shrink-0">
+                        <button onclick="speakPhonetic('Rafael! No começo de Hulk e Herói, o H é tímido e fica mudinho. Mas quando ele dá a mão para o C, o L, ou o N, ele faz cócegas neles e cria um som todo novo! Vamos testar?')" class="btn-3d btn-3d-purple bg-purple-600 hover:bg-purple-500 text-white font-kid font-bold px-5 py-4 rounded-2xl flex flex-col items-center gap-1 uppercase">
+                            <i class="ph-fill ph-speaker-high text-3xl"></i>
+                            <span class="text-xs">OUVIR HISTÓRIA</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seletor de Família do H (LH, NH, CH) -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="selectHFamily('LH')" id="btn-h-LH" class="h-family-btn btn-3d bg-white border-4 border-purple-500 p-4 rounded-3xl flex items-center gap-4 text-left transition">
+                    <div class="w-16 h-16 rounded-2xl bg-purple-600 text-white font-kid font-bold text-3xl flex items-center justify-center flex-shrink-0">
+                        LH
+                    </div>
+                    <div>
+                        <div class="font-kid font-bold text-xl text-purple-900 uppercase">L + H = LHE / LHA</div>
+                        <p class="text-xs font-bold text-slate-500 uppercase">A LÍNGUA DOBRA NO CÉU DA BOCA! (COELHO, MILHO)</p>
+                    </div>
+                </button>
+
+                <button onclick="selectHFamily('NH')" id="btn-h-NH" class="h-family-btn btn-3d bg-white border-4 border-transparent hover:border-purple-300 p-4 rounded-3xl flex items-center gap-4 text-left transition">
+                    <div class="w-16 h-16 rounded-2xl bg-pink-500 text-white font-kid font-bold text-3xl flex items-center justify-center flex-shrink-0">
+                        NH
+                    </div>
+                    <div>
+                        <div class="font-kid font-bold text-xl text-pink-900 uppercase">N + H = NHE / NHA</div>
+                        <p class="text-xs font-bold text-slate-500 uppercase">O SOM SOBE PELO NARIZ! (MINHOCA, NINHO, ARANHA)</p>
+                    </div>
+                </button>
+
+                <button onclick="selectHFamily('CH')" id="btn-h-CH" class="h-family-btn btn-3d bg-white border-4 border-transparent hover:border-purple-300 p-4 rounded-3xl flex items-center gap-4 text-left transition">
+                    <div class="w-16 h-16 rounded-2xl bg-indigo-500 text-white font-kid font-bold text-3xl flex items-center justify-center flex-shrink-0">
+                        CH
+                    </div>
+                    <div>
+                        <div class="font-kid font-bold text-xl text-indigo-900 uppercase">C + H = CHA / CHU</div>
+                        <p class="text-xs font-bold text-slate-500 uppercase">SOM DE TRENZINHO OU CHUVA: XHHH! (CHAVE, CHUVA)</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- LABORATÓRIO INTERATIVO: MÁQUINA DO COLOCA E TIRA O H -->
+            <div class="bg-gradient-to-b from-purple-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 shadow-2xl border-4 border-purple-400">
+                <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
+                    <!-- Explicação da Família Ativa -->
+                    <div class="space-y-3 text-center lg:text-left max-w-md">
+                        <span id="h-lab-badge" class="bg-yellow-400 text-indigo-950 font-black px-3 py-1 rounded-full text-xs uppercase">
+                            EXPERIÊNCIA AO VIVO: COLOQUE E TIRE O "H"
+                        </span>
+                        <h3 id="h-lab-title" class="font-kid text-2xl sm:text-3xl font-bold uppercase text-yellow-300">
+                            L + H: A LÍNGUA NO CÉU DA BOCA!
+                        </h3>
+                        <p id="h-lab-desc" class="text-purple-100 text-sm sm:text-base font-semibold">
+                            Toque no botão mágico do <strong>H</strong> abaixo para ver como uma palavra que o Rafael já conhece se transforma em outra completamente diferente!
+                        </p>
+
+                        <!-- Barra de Vogais Rápidas para testar o som da família (LHA, LHE, LHI, LHO, LHU) -->
+                        <div class="pt-2">
+                            <span class="text-xs font-bold text-purple-300 block mb-2 uppercase">TOQUE PARA OUVIR AS SÍLABAS COM H:</span>
+                            <div id="h-syllable-bar" class="flex flex-wrap justify-center lg:justify-start gap-2">
+                                <!-- Gerado via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PALCO DE TRANSFORMAÇÃO (ANTES vs DEPOIS DO H) -->
+                    <div class="flex-1 w-full bg-white/10 backdrop-blur-md rounded-3xl p-5 sm:p-6 border-2 border-white/20 flex flex-col items-center space-y-5">
+                        <!-- Seletor de Pares de Palavras -->
+                        <div id="h-pairs-selector" class="flex flex-wrap justify-center gap-2 w-full">
+                            <!-- Botões dos pares gerados via JS -->
+                        </div>
+
+                        <!-- Mostrador Principal da Transformação -->
+                        <div class="w-full bg-white text-slate-900 rounded-3xl p-6 shadow-inner flex flex-col items-center space-y-4">
+                            <!-- Emoji e Status -->
+                            <div class="flex items-center gap-4">
+                                <div id="h-stage-emoji" class="text-6xl sm:text-7xl animate-pop">🧳</div>
+                                <div class="text-left">
+                                    <span id="h-stage-state-badge" class="bg-slate-200 text-slate-700 text-xs font-black px-3 py-1 rounded-full uppercase">
+                                        SEM O "H" (SOM NORMAL)
+                                    </span>
+                                    <p id="h-stage-meaning" class="text-slate-500 font-bold text-sm mt-1 uppercase">
+                                        MALA DE VIAJAR
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Blocos de Sílabas Interativos -->
+                            <div id="h-stage-syllables" class="flex flex-wrap items-center justify-center gap-3 my-2">
+                                <!-- Gerado via JS -->
+                            </div>
+
+                            <!-- Botões de Ação: Colocar/Tirar H + Ouvir -->
+                            <div class="flex flex-wrap items-center justify-center gap-3 w-full pt-2">
+                                <button id="btn-toggle-h" onclick="toggleHMagic()" class="btn-3d btn-3d-amber bg-amber-400 hover:bg-amber-300 text-indigo-950 font-kid font-bold text-lg sm:text-xl px-6 py-4 rounded-2xl flex items-center gap-3 uppercase">
+                                    <span class="text-2xl">✨</span>
+                                    <span id="btn-toggle-h-text">COLOCAR O "H" MÁGICO!</span>
+                                </button>
+
+                                <button onclick="speakCurrentHWord(true)" class="btn-3d btn-3d-blue bg-blue-600 hover:bg-blue-500 text-white font-kid font-bold px-5 py-4 rounded-2xl flex items-center gap-2 uppercase text-base">
+                                    <i class="ph-fill ph-speaker-high text-2xl"></i>
+                                    <span>OUVIR SÍLABAS</span>
+                                </button>
+
+                                <button onclick="saveCurrentHWord()" class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white font-kid font-bold px-4 py-4 rounded-2xl flex items-center gap-2 uppercase text-sm" title="Salvar no Dicionário do Rafael">
+                                    <i class="ph-fill ph-plus-circle text-2xl"></i>
+                                    <span class="hidden sm:inline">GUARDAR DESCOBERTA</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             MÓDULO 2: VOGAIS NA FRENTE — A ESCORREGADEIRA DE SONS (AR, AS, AN/AM, AL)
+             ========================================== -->
+        <section id="section-mod2" class="module-section hidden space-y-6">
+            <!-- Explicação Visual da Inversão: Consoante+Vogal vs Vogal+Consoante -->
+            <div class="bg-white rounded-3xl p-6 shadow-xl border-4 border-rose-200">
+                <div class="flex flex-col lg:flex-row items-center justify-between gap-6">
+                    <div class="space-y-2 text-center lg:text-left flex-1">
+                        <div class="inline-flex items-center gap-2 bg-rose-100 text-rose-800 px-3 py-1 rounded-full text-xs font-extrabold uppercase">
+                            <i class="ph-fill ph-arrows-left-right"></i> O SEGREDO DA ORDEM DAS LETRAS
+                        </div>
+                        <h2 class="font-kid text-2xl sm:text-3xl font-bold text-slate-800 uppercase">
+                            QUEM FALA PRIMEIRO NA SÍLABA?
+                        </h2>
+                        <p class="text-slate-600 text-base sm:text-lg font-medium">
+                            "Rafael, até agora a consoante ia na frente (como em <strong>RA - TO</strong> ou <strong>SA - PO</strong>). Mas quando a <strong>VOGAL (A, E, I, O, U)</strong> passa para a frente, a gente abre a boca primeiro e a consoante no final estica o som!"
+                        </p>
+                    </div>
+
+                    <!-- Simulador de Inversão Rápida (RA <-> AR, SA <-> AS) -->
+                    <div class="bg-slate-100 p-4 rounded-3xl border-2 border-slate-200 flex flex-col items-center gap-3 w-full lg:w-auto">
+                        <span class="text-xs font-black text-slate-500 uppercase">TOQUE PARA COMPARAR A TROCA DE LUGAR:</span>
+                        <div class="flex flex-wrap items-center justify-center gap-3">
+                            <button onclick="speakPhonetic('RÁ! O R começa e o A abre no final: RÁ!')" class="btn-3d bg-white px-4 py-3 rounded-2xl border-2 border-sky-300 flex items-center gap-1 font-kid font-bold text-2xl">
+                                <span class="text-sky-600">R</span><span class="text-rose-500">A</span>
+                                <i class="ph-fill ph-speaker-high text-lg text-slate-400 ml-1"></i>
+                            </button>
+                            <i class="ph-bold ph-arrows-left-right text-2xl text-purple-600"></i>
+                            <button onclick="speakPhonetic('ÁR! O A abre a boca primeiro e o R treme no final: ÁR!')" class="btn-3d bg-purple-600 text-white px-4 py-3 rounded-2xl flex items-center gap-1 font-kid font-bold text-2xl">
+                                <span class="text-yellow-300">A</span><span>R</span>
+                                <i class="ph-fill ph-speaker-high text-lg text-purple-200 ml-1"></i>
+                            </button>
+
+                            <span class="text-slate-300 font-bold mx-1">|</span>
+
+                            <button onclick="speakPhonetic('SÁ! Começa com S: SÁ!')" class="btn-3d bg-white px-4 py-3 rounded-2xl border-2 border-sky-300 flex items-center gap-1 font-kid font-bold text-2xl">
+                                <span class="text-sky-600">S</span><span class="text-rose-500">A</span>
+                                <i class="ph-fill ph-speaker-high text-lg text-slate-400 ml-1"></i>
+                            </button>
+                            <i class="ph-bold ph-arrows-left-right text-2xl text-purple-600"></i>
+                            <button onclick="speakPhonetic('ÁS! O A fala primeiro e a cobrinha S faz ssss no final: ÁS!')" class="btn-3d bg-emerald-600 text-white px-4 py-3 rounded-2xl flex items-center gap-1 font-kid font-bold text-2xl">
+                                <span class="text-yellow-300">A</span><span>S</span>
+                                <i class="ph-fill ph-speaker-high text-lg text-emerald-200 ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seletor dos 4 Sub-Laboratórios de Vogais + Consoante -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <button onclick="selectVowelFamily('AR')" id="btn-vf-AR" class="vf-btn btn-3d bg-amber-500 text-white p-4 rounded-3xl flex flex-col items-center text-center gap-1 border-4 border-amber-700">
+                    <span class="text-3xl">🏴‍☠️</span>
+                    <span class="font-kid font-bold text-xl uppercase">AR, ER, IR, OR, UR</span>
+                    <span class="text-xs font-bold opacity-90 uppercase">SOM DE PIRATA / MOTOR</span>
+                </button>
+
+                <button onclick="selectVowelFamily('AS')" id="btn-vf-AS" class="vf-btn btn-3d bg-white text-slate-800 p-4 rounded-3xl flex flex-col items-center text-center gap-1 border-4 border-slate-200">
+                    <span class="text-3xl">🐍</span>
+                    <span class="font-kid font-bold text-xl uppercase">AS, ES, IS, OS, US</span>
+                    <span class="text-xs font-bold text-slate-500 uppercase">COBRINHA / PNEU: SSSS!</span>
+                </button>
+
+                <button onclick="selectVowelFamily('AN')" id="btn-vf-AN" class="vf-btn btn-3d bg-white text-slate-800 p-4 rounded-3xl flex flex-col items-center text-center gap-1 border-4 border-slate-200">
+                    <span class="text-3xl">👃</span>
+                    <span class="font-kid font-bold text-xl uppercase">AN / AM (N OU M)</span>
+                    <span class="text-xs font-bold text-slate-500 uppercase">MOLA NO NARIZ + IRMÃOS P/B</span>
+                </button>
+
+                <button onclick="selectVowelFamily('AL')" id="btn-vf-AL" class="vf-btn btn-3d bg-white text-slate-800 p-4 rounded-3xl flex flex-col items-center text-center gap-1 border-4 border-slate-200">
+                    <span class="text-3xl">☀️</span>
+                    <span class="font-kid font-bold text-xl uppercase">AL, EL, IL, OL, UL</span>
+                    <span class="text-xs font-bold text-slate-500 uppercase">L QUE FAZ SOM DE "U"!</span>
+                </button>
+            </div>
+
+            <!-- PAINEL DINÂMICO DO SUB-LABORATÓRIO DE VOGAIS -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-indigo-100 space-y-6">
+                <!-- Cabeçalho e Regra Lúdica do Sub-Laboratório -->
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4 bg-indigo-50 p-5 rounded-3xl border-2 border-indigo-100">
+                    <div class="flex items-center gap-4">
+                        <div id="vf-icon" class="text-5xl bg-white w-20 h-20 rounded-2xl flex items-center justify-center shadow-sm">🏴‍☠️</div>
+                        <div>
+                            <span id="vf-subtitle" class="text-xs font-black text-indigo-600 uppercase tracking-wider">REGRA DO PIRATA E DO MOTORZINHO</span>
+                            <h3 id="vf-title" class="font-kid text-2xl sm:text-3xl font-bold text-slate-800 uppercase">
+                                AR, ER, IR, OR, UR — A GARGANTA TREME NO FINAL!
+                            </h3>
+                            <p id="vf-story" class="text-slate-600 font-semibold text-sm sm:text-base mt-1">
+                                "Fale a vogal bem aberto e depois ligue o motorzinho do R no final: Aaaarrr! É o som que tem em GARFO, PORTA, URSO e CIRCO!"
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="speakCurrentVFStory()" class="btn-3d btn-3d-blue bg-blue-600 hover:bg-blue-500 text-white font-kid font-bold px-5 py-3.5 rounded-2xl flex items-center gap-2 flex-shrink-0 uppercase">
+                        <i class="ph-fill ph-speaker-high text-2xl"></i>
+                        <span>OUVIR EXPLICAÇÃO</span>
+                    </button>
+                </div>
+
+                <!-- ESCORREGADEIRA DE VOGAIS (BOTÕES SONOROS DAS 5 VOGAIS + CONSOANTE) -->
+                <div>
+                    <span class="text-xs font-black text-slate-400 uppercase block mb-3 text-center">
+                        TOQUE EM CADA PEÇA PARA OUVIR A VOGAL ESCORREGANDO PARA A CONSOANTE:
+                    </span>
+                    <div id="vf-sound-buttons" class="grid grid-cols-5 gap-2 sm:gap-4">
+                        <!-- Gerado via JS (ex: AR, ER, IR, OR, UR) -->
+                    </div>
+                </div>
+
+                <!-- DESTAQUE ESPECIAL PARA A REGRA DO M ANTES DE P E B (Visível apenas quando AN/AM está ativo) -->
+                <div id="pb-rule-banner" class="hidden bg-gradient-to-r from-amber-100 via-yellow-50 to-orange-100 border-4 border-amber-400 rounded-3xl p-5 shadow-md">
+                    <div class="flex flex-col md:flex-row items-center gap-4">
+                        <div class="flex items-center gap-2 bg-amber-400 text-indigo-950 font-kid font-bold px-4 py-3 rounded-2xl text-2xl shadow">
+                            <span>M 🤝 P</span>
+                            <span class="mx-1">|</span>
+                            <span>M 🤝 B</span>
+                        </div>
+                        <div class="flex-1 text-center md:text-left">
+                            <h4 class="font-kid font-bold text-xl text-amber-950 uppercase">
+                                🌟 REGRA DE OURO DOS IRMÃOS "P" E "B"!
+                            </h4>
+                            <p class="text-amber-900 font-bold text-sm sm:text-base">
+                                "Rafael, o som de <strong>AM</strong> e <strong>AN</strong> no nariz é igualzinho! Mas a letra <strong>M</strong> de MACACO só dá a mão quando a próxima sílaba começa com <strong>P</strong> ou <strong>B</strong> (fechando os dois lábios: <strong>TAM-PA, BOM-BEI-RO, AM-BU-LÂN-CIA</strong>). Para todas as outras letras, quem entra é o <strong>N</strong> (<strong>DEN-TE, AN-JO, MO-RAN-GO</strong>)!"
+                            </p>
+                        </div>
+                        <button onclick="speakPhonetic('Segredo super importante, Rafael! A letra M, de três perninhas, só dá a mão para os irmãos P e B, como em TAMPA e BOMBEIRO! Para todas as outras letras, como DENTE e MORANGO, quem entra é o N de duas perninhas!')" class="btn-3d btn-3d-amber bg-amber-500 text-indigo-950 font-kid font-bold px-4 py-3 rounded-2xl text-sm uppercase flex items-center gap-2 flex-shrink-0">
+                            <i class="ph-fill ph-speaker-high text-xl"></i> OUVIR REGRA P & B
+                        </button>
+                    </div>
+                </div>
+
+                <!-- GALERIA DE PALAVRAS INTERATIVAS DO SUB-LABORATÓRIO -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-black text-slate-500 uppercase">
+                            PALAVRAS DO UNIVERSO DO RAFAEL PARA EXPLORAR (TOQUE PARA OUVIR E DECOMPOR):
+                        </span>
+                    </div>
+                    <div id="vf-words-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <!-- Cards de palavras gerados via JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             MÓDULO 3: SUPER-AMIGOS (QU, R vs RR, S vs SS)
+             ========================================== -->
+        <section id="section-mod3" class="module-section hidden space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <button onclick="selectFriendRule('QU')" id="btn-fr-QU" class="fr-btn btn-3d bg-sky-600 text-white p-5 rounded-3xl flex items-center gap-4 border-4 border-sky-800 text-left">
+                    <div class="w-16 h-16 rounded-2xl bg-white text-sky-700 font-kid font-bold text-3xl flex items-center justify-center flex-shrink-0">QU</div>
+                    <div>
+                        <h3 class="font-kid font-bold text-xl uppercase">MELHORES AMIGOS: Q + U</h3>
+                        <p class="text-xs font-bold opacity-90 uppercase">O "U" NUNCA LARGA A MÃO DO "Q"!</p>
+                    </div>
+                </button>
+
+                <button onclick="selectFriendRule('RR')" id="btn-fr-RR" class="fr-btn btn-3d bg-white text-slate-800 p-5 rounded-3xl flex items-center gap-4 border-4 border-slate-200 text-left">
+                    <div class="w-16 h-16 rounded-2xl bg-orange-500 text-white font-kid font-bold text-3xl flex items-center justify-center flex-shrink-0">RR</div>
+                    <div>
+                        <h3 class="font-kid font-bold text-xl uppercase">IRMÃOS GÊMEOS: R vs RR</h3>
+                        <p class="text-xs font-bold text-slate-500 uppercase">CARO vs CARRO • MURO vs MURRO</p>
+                    </div>
+                </button>
+
+                <button onclick="selectFriendRule('SS')" id="btn-fr-SS" class="fr-btn btn-3d bg-white text-slate-800 p-5 rounded-3xl flex items-center gap-4 border-4 border-slate-200 text-left">
+                    <div class="w-16 h-16 rounded-2xl bg-emerald-500 text-white font-kid font-bold text-3xl flex items-center justify-center flex-shrink-0">SS</div>
+                    <div>
+                        <h3 class="font-kid font-bold text-xl uppercase">ABELHA vs COBRINHA: S vs SS</h3>
+                        <p class="text-xs font-bold text-slate-500 uppercase">CASA (SOM DE Z) vs PÁSSARO (SS)</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Palco Interativo dos Super-Amigos -->
+            <div id="friends-stage" class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-sky-200 space-y-6">
+                <!-- Preenchido dinamicamente via JS -->
+            </div>
+        </section>
+
+        <!-- ==========================================
+             MÓDULO 4: OFICINA LIVRE & DESAFIO PAI E FILHO
+             ========================================== -->
+        <section id="section-mod4" class="module-section hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- COLUNA ESQUERDA (7 cols): JOGO DE ENCAIXAR A SÍLABA MÁGICA -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 shadow-xl border-4 border-indigo-200 flex flex-col justify-between space-y-6">
+                    <div class="flex items-center justify-between border-b-2 border-slate-100 pb-4">
+                        <div>
+                            <span class="bg-indigo-100 text-indigo-800 text-xs font-black px-3 py-1 rounded-full uppercase">
+                                DESAFIO DE CONSTRUÇÃO
+                            </span>
+                            <h2 class="font-kid text-2xl sm:text-3xl font-bold text-slate-800 uppercase mt-1">
+                                QUAL É A PEÇA QUE COMPLETA A PALAVRA?
+                            </h2>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs font-bold text-slate-400 block uppercase">ACERTOS</span>
+                            <span id="challenge-score" class="font-kid text-3xl font-bold text-emerald-600">0</span>
+                        </div>
+                    </div>
+
+                    <!-- Card da Palavra Desafio -->
+                    <div class="bg-slate-50 rounded-3xl p-6 border-2 border-slate-200 flex flex-col items-center text-center space-y-5">
+                        <div class="flex items-center gap-4">
+                            <div id="challenge-emoji" class="text-7xl animate-float">🪱</div>
+                            <div class="text-left">
+                                <span id="challenge-hint-badge" class="bg-purple-100 text-purple-800 text-xs font-black px-3 py-1 rounded-full uppercase">
+                                    DICA: SOM QUE SOBE PELO NARIZ (NH)
+                                </span>
+                                <p id="challenge-clue" class="text-slate-600 font-bold text-sm sm:text-base mt-1 uppercase">
+                                    VIVE NA TERRA E TEM "NHO" NO MEIO!
+                                </p>
+                                <button onclick="speakChallengeTarget()" class="mt-2 inline-flex items-center gap-1.5 text-indigo-600 hover:text-indigo-800 font-kid font-bold text-sm uppercase">
+                                    <i class="ph-fill ph-speaker-high text-lg"></i> OUVIR A PALAVRA INTEIRA
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Slots das Sílabas -->
+                        <div id="challenge-slots" class="flex flex-wrap items-center justify-center gap-3 py-2">
+                            <!-- Gerado via JS -->
+                        </div>
+
+                        <!-- Opções de Peças para o Rafael Tocar -->
+                        <div class="w-full pt-2">
+                            <span class="text-xs font-black text-slate-400 uppercase block mb-3">
+                                TOQUE NA SÍLABA CERTA PARA ENCAIXAR:
+                            </span>
+                            <div id="challenge-options" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <!-- Botões de opção gerados via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Mensagem de Feedback do Desafio -->
+                        <div id="challenge-feedback" class="hidden w-full p-4 rounded-2xl font-kid font-bold text-lg uppercase"></div>
+                    </div>
+
+                    <!-- Controles de Próximo Desafio -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <button onclick="prevChallenge()" class="btn-3d bg-slate-200 hover:bg-slate-300 text-slate-700 font-kid font-bold px-4 py-3 rounded-2xl uppercase text-sm flex items-center gap-2">
+                            <i class="ph-bold ph-arrow-left"></i> ANTERIOR
+                        </button>
+                        <span id="challenge-counter" class="font-kid font-bold text-slate-500 text-sm uppercase">PALAVRA 1 DE 14</span>
+                        <button onclick="nextChallenge()" class="btn-3d btn-3d-purple bg-indigo-600 hover:bg-indigo-500 text-white font-kid font-bold px-6 py-3 rounded-2xl uppercase text-sm flex items-center gap-2">
+                            PRÓXIMO DESAFIO <i class="ph-bold ph-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- COLUNA DIREITA (5 cols): ANALISADOR E CONSTRUTOR LIVRE PAI & FILHO -->
+                <div class="lg:col-span-5 bg-gradient-to-b from-amber-50 to-orange-50 rounded-3xl p-6 shadow-xl border-4 border-amber-300 flex flex-col justify-between space-y-5">
+                    <div class="space-y-2">
+                        <span class="bg-amber-300 text-amber-950 text-xs font-black px-3 py-1 rounded-full uppercase">
+                            BANCADA LIVRE PAI & RAFAEL
+                        </span>
+                        <h3 class="font-kid text-2xl font-bold text-amber-950 uppercase">
+                            TESTAR E GUARDAR NOVA PALAVRA!
+                        </h3>
+                        <p class="text-amber-900/80 text-sm font-semibold">
+                            Surgiu uma palavra curiosa na conversa de vocês? Digite aqui separando as sílabas com tracinho (ex: <strong>CA-MI-NHÃO</strong> ou <strong>ES-PA-DA</strong>) para ver a mágica das cores e ouvir!
+                        </p>
+                    </div>
+
+                    <!-- Formulário Interativo -->
+                    <div class="space-y-4 bg-white p-5 rounded-3xl border-2 border-amber-200 shadow-inner">
+                        <!-- Escolha de Emoji -->
+                        <div>
+                            <label class="text-xs font-black text-slate-500 uppercase block mb-1.5">1. ESCOLHA UM DESENHO PARA A PALAVRA:</label>
+                            <div id="custom-emoji-picker" class="flex items-center gap-2 overflow-x-auto py-1">
+                                <!-- Emojis rápidos gerados via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Input de Sílabas -->
+                        <div>
+                            <label class="text-xs font-black text-slate-500 uppercase block mb-1">2. DIGITE AS SÍLABAS (USE ESPAÇO OU TRACINHO "-"):</label>
+                            <input id="custom-word-input" type="text" oninput="updateCustomPreview()" placeholder="EX: CA - MI - NHÃO" value="CA - MI - NHÃO"
+                                class="w-full font-kid font-bold text-2xl uppercase px-4 py-3 rounded-2xl border-3 border-slate-300 focus:border-purple-500 focus:outline-none bg-slate-50 text-slate-900 tracking-wider">
+                        </div>
+
+                        <!-- Visualização Ao Vivo com Destaque Fonético -->
+                        <div class="bg-slate-100 p-4 rounded-2xl text-center space-y-3">
+                            <span class="text-xs font-black text-slate-400 uppercase block">COMO O RAFAEL VAI VER E LER:</span>
+                            <div class="flex items-center justify-center gap-3">
+                                <span id="custom-preview-emoji" class="text-5xl">🚛</span>
+                                <div id="custom-preview-blocks" class="flex flex-wrap items-center justify-center gap-2">
+                                    <!-- Gerado via JS -->
+                                </div>
+                            </div>
+                            <div id="custom-detected-tricks" class="text-xs font-extrabold text-purple-700 uppercase">
+                                <!-- Mostrador automático de truques detectados (ex: NH, ÃO, AR, AS...) -->
+                            </div>
+                        </div>
+
+                        <!-- Botões de Ouvir e Salvar no Dicionário -->
+                        <div class="grid grid-cols-2 gap-3 pt-1">
+                            <button onclick="speakCustomWord()" class="btn-3d btn-3d-blue bg-blue-600 hover:bg-blue-500 text-white font-kid font-bold py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 uppercase text-sm">
+                                <i class="ph-fill ph-speaker-high text-xl"></i> OUVIR PALAVRA
+                            </button>
+                            <button onclick="saveCustomWordToDictionary()" class="btn-3d btn-3d-emerald bg-emerald-600 hover:bg-emerald-500 text-white font-kid font-bold py-3.5 px-4 rounded-2xl flex items-center justify-center gap-2 uppercase text-sm">
+                                <i class="ph-fill ph-star text-xl"></i> SALVAR NO DICIONÁRIO
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Legenda Pedagógica para o Pai -->
+                    <div class="bg-amber-100/80 rounded-2xl p-3.5 text-xs text-amber-950 font-semibold space-y-1">
+                        <div class="font-black uppercase flex items-center gap-1">
+                            <i class="ph-fill ph-lightbulb text-base text-amber-600"></i> POR QUE ISSO FUNCIONA COM O RAFAEL?
+                        </div>
+                        <p>
+                            Ao ver as letras mágicas (como <strong>NH, LH, AR, AS, AN</strong>) destacadas dentro do bloco da sílaba, o Rafael percebe que uma única emissão de voz pode ter 2 ou 3 letras trabalhando juntas!
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==========================================
+             MÓDULO 5: NOSSO DICIONÁRIO VIVO DE DESCOBERTAS
+             ========================================== -->
+        <section id="section-descobertas" class="module-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-6 shadow-xl border-4 border-amber-300 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 rounded-2xl bg-amber-400 text-indigo-950 flex items-center justify-center text-4xl shadow">
+                        🏆
+                    </div>
+                    <div>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-black px-3 py-1 rounded-full uppercase">
+                            CONSTRUÍDO PELO RAFAEL E PELO PAPAI
+                        </span>
+                        <h2 class="font-kid text-2xl sm:text-3xl font-bold text-slate-800 uppercase mt-1">
+                            CADERNO DE NOVAS DESCOBERTAS DO RAFAEL
+                        </h2>
+                        <p class="text-slate-600 text-sm sm:text-base font-semibold">
+                            Aqui ficam guardadas todas as palavras com "truques especiais" que vocês descobriram e construíram juntos!
+                        </p>
+                    </div>
+                </div>
+                <button onclick="switchModule('mod4')" class="btn-3d btn-3d-purple bg-purple-600 hover:bg-purple-500 text-white font-kid font-bold px-5 py-3.5 rounded-2xl flex items-center gap-2 uppercase text-sm flex-shrink-0">
+                    <i class="ph-bold ph-plus"></i> CRIAR NOVA PALAVRA
+                </button>
+            </div>
+
+            <!-- Grid de Palavras Salvas -->
+            <div id="discoveries-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Preenchido via localStorage + JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- TOAST DE FEEDBACK FLUTUANTE -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden bg-indigo-950 text-white px-5 py-4 rounded-2xl shadow-2xl border-2 border-amber-400 flex items-center gap-3 font-kid font-bold uppercase text-sm">
+        <span id="toast-icon" class="text-2xl">🌟</span>
+        <span id="toast-text">PALAVRA GUARDADA NAS DESCOBERTAS!</span>
+    </div>
+
+    <!-- ==========================================
+         LÓGICA PEDAGÓGICA, ÁUDIO E INTERATIVIDADE
+         ========================================== -->
+    <script>
+        // ==========================================
+        // 1. MOTOR DE VOZ (WEB SPEECH API) CALIBRADO PARA FONÉTICA INFANTIL PT-BR
+        // ==========================================
+        let ptVoice = null;
+
+        function initSpeech() {
+            if (!('speechSynthesis' in window)) return;
+            const loadVoices = () => {
+                const voices = window.speechSynthesis.getVoices();
+                // Prioriza vozes naturais em Português do Brasil
+                ptVoice = voices.find(v => v.lang === 'pt-BR' && (v.name.includes('Google') || v.name.includes('Luciana') || v.name.includes('Francisca') || v.name.includes('Antonio')))
+                       || voices.find(v => v.lang === 'pt-BR')
+                       || voices.find(v => v.lang.startsWith('pt'));
+            };
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+        initSpeech();
+
+        // Dicionário de ajustes fonéticos para que o sintetizador leia sílabas isoladas com o som aberto/correto
+        const phoneticMap = {
+            'LHA': 'lhá', 'LHE': 'lhé', 'LHI': 'lhí', 'LHO': 'lhó', 'LHU': 'lhú',
+            'NHA': 'nhá', 'NHE': 'nhé', 'NHI': 'nhí', 'NHO': 'nhó', 'NHU': 'nhú',
+            'CHA': 'xá', 'CHE': 'xé', 'CHI': 'xí', 'CHO': 'xó', 'CHU': 'xú',
+            'AR': 'ár', 'ER': 'ér', 'IR': 'ír', 'OR': 'ór', 'UR': 'úr',
+            'AS': 'ás', 'ES': 'és', 'IS': 'ís', 'OS': 'ós', 'US': 'ús',
+            'AN': 'ãn', 'EN': 'ên', 'IN': 'în', 'ON': 'õn', 'UN': 'ûn',
+            'AM': 'ãm', 'EM': 'êm', 'IM': 'îm', 'OM': 'õm', 'UM': 'ûm',
+            'AL': 'áu', 'EL': 'éu', 'IL': 'íu', 'OL': 'óu', 'UL': 'úu',
+            'QUA': 'quá', 'QUE': 'quê', 'QUI': 'quí', 'QUO': 'quó',
+            'GUA': 'guá', 'GUE': 'guê', 'GUI': 'guí',
+            'RA': 'rá', 'RE': 'ré', 'RI': 'rí', 'RO': 'ró', 'RU': 'rú',
+            'RRA': 'rrá', 'RRE': 'rré', 'RRI': 'rrí', 'RRO': 'rró', 'RRU': 'rrú',
+            'SA': 'sá', 'SE': 'sé', 'SI': 'sí', 'SO': 'só', 'SU': 'sú',
+            'SSA': 'ssá', 'SSE': 'ssé', 'SSI': 'ssí', 'SSO': 'ssó', 'SSU': 'ssú',
+            'MA': 'má', 'LA': 'lá', 'FI': 'fí', 'GA': 'gá', 'LO': 'ló',
+            'TE': 'té', 'NA': 'ná', 'NI': 'ní', 'NO': 'nó', 'CA': 'cá',
+            'TO': 'tó', 'CO': 'có', 'BI': 'bí', 'FA': 'fá', 'VE': 'vê',
+            'CHU': 'xú', 'VA': 'vá', 'MI': 'mí', 'FO': 'fó', 'POR': 'pór',
+            'TA': 'tá', 'GAR': 'gár', 'UR': 'úr', 'CIR': 'cír', 'BUR': 'búr'
+        };
+
+        function speakPhonetic(text, rate = 0.88) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+
+            const cleanUpper = text.trim().toUpperCase();
+            const textToSpeak = phoneticMap[cleanUpper] || text;
+
+            const utter = new SpeechSynthesisUtterance(textToSpeak);
+            utter.lang = 'pt-BR';
+            if (ptVoice) utter.voice = ptVoice;
+            utter.rate = rate;
+            utter.pitch = 1.05;
+            window.speechSynthesis.speak(utter);
+        }
+
+        // Fala a palavra escandida (sílaba por sílaba) e depois a palavra inteira
+        function speakWordWithSyllables(syllablesArray, fullWord) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+
+            const parts = syllablesArray.map(s => phoneticMap[s.toUpperCase()] || s.toLowerCase());
+            const sequenceText = `${parts.join('... ')}... ${fullWord.toLowerCase()}!`;
+
+            const utter = new SpeechSynthesisUtterance(sequenceText);
+            utter.lang = 'pt-BR';
+            if (ptVoice) utter.voice = ptVoice;
+            utter.rate = 0.82;
+            utter.pitch = 1.05;
+            window.speechSynthesis.speak(utter);
+        }
+
+        // ==========================================
+        // 2. RENDERIZADOR DE SÍLABAS COLORIDAS (SCAFFOLDING FONÉTICO)
+        // ==========================================
+        const VOWELS = ['A', 'Á', 'Â', 'Ã', 'À', 'E', 'É', 'Ê', 'I', 'Í', 'O', 'Ó', 'Ô', 'Õ', 'U', 'Ú'];
+
+        function formatSyllableHTML(syllable, highlightTrick = '') {
+            const syl = syllable.trim().toUpperCase();
+            // Destaca encontros mágicos (LH, NH, CH, QU, GU, RR, SS) ou estrutura VC
+            let innerHTML = '';
+            for (let i = 0; i < syl.length; i++) {
+                const ch = syl[i];
+                const nextCh = syl[i + 1] || '';
+                const pair = ch + nextCh;
+
+                if (['LH', 'NH', 'CH', 'QU', 'GU', 'RR', 'SS'].includes(pair)) {
+                    innerHTML += `<span class="text-purple-600 underline decoration-purple-400 decoration-4 underline-offset-4">${pair}</span>`;
+                    i++; // pula a segunda letra do par
+                } else if (VOWELS.includes(ch)) {
+                    innerHTML += `<span class="text-rose-500">${ch}</span>`;
+                } else {
+                    innerHTML += `<span class="text-sky-700">${ch}</span>`;
+                }
+            }
+            return innerHTML;
+        }
+
+        // ==========================================
+        // 3. DADOS E LÓGICA DO MÓDULO 1: O "H" INTROMETIDO (LH, NH, CH)
+        // ==========================================
+        const hFamiliesData = {
+            'LH': {
+                badge: 'EXPERIÊNCIA COM LH: A LÍNGUA NO CÉU DA BOCA',
+                title: 'L + H = LHA, LHE, LHI, LHO, LHU',
+                desc: 'Quando o H entra depois do L (como em COELHO, MILHO e TELHA que já estão no dicionário do Rafael), a nossa língua encosta lá no céu da boca!',
+                syllables: ['LHA', 'LHE', 'LHI', 'LHO', 'LHU'],
+                pairs: [
+                    {
+                        withoutH: { word: 'MALA', syllables: ['MA', 'LA'], emoji: '🧳', meaning: 'MALA DE VIAJAR' },
+                        withH:    { word: 'MALHA', syllables: ['MA', 'LHA'], emoji: '🧶', meaning: 'ROUPA DE MALHA MACIA' },
+                        targetIndex: 1
+                    },
+                    {
+                        withoutH: { word: 'FILA', syllables: ['FI', 'LA'], emoji: '🚶‍♂️🚶‍♀️', meaning: 'FILA DE PESSOAS' },
+                        withH:    { word: 'FILHA', syllables: ['FI', 'LHA'], emoji: '👧', meaning: 'FILHA QUERIDA' },
+                        targetIndex: 1
+                    },
+                    {
+                        withoutH: { word: 'GALO', syllables: ['GA', 'LO'], emoji: '🐓', meaning: 'GALO QUE CANTA COCORICÓ' },
+                        withH:    { word: 'GALHO', syllables: ['GA', 'LHO'], emoji: '🌿', meaning: 'GALHO DA ÁRVORE' },
+                        targetIndex: 1
+                    },
+                    {
+                        withoutH: { word: 'TELA', syllables: ['TE', 'LA'], emoji: '🖼️', meaning: 'TELA DE PINTURA OU TV' },
+                        withH:    { word: 'TELHA', syllables: ['TE', 'LHA'], emoji: '🏠', meaning: 'TELHA DO TELHADO DA CASA' },
+                        targetIndex: 1
+                    },
+                    {
+                        withoutH: { word: 'VELA', syllables: ['VE', 'LA'], emoji: '🕯️', meaning: 'VELA DE ANIVERSÁRIO' },
+                        withH:    { word: 'VELHA', syllables: ['VE', 'LHA'], emoji: '👵', meaning: 'MUITO ANTIGA / VOVÓ' },
+                        targetIndex: 1
+                    }
+                ]
+            },
+            'NH': {
+                badge: 'EXPERIÊNCIA COM NH: O SOM QUE FAZ CÓCEGAS NO NARIZ',
+                title: 'N + H = NHA, NHE, NHI, NHO, NHU',
+                desc: 'O Rafael já conhece MINHOCA, NINHO e ARANHA! Veja o que acontece quando colocamos o H depois do N:',
+                syllables: ['NHA', 'NHE', 'NHI', 'NHO', 'NHU'],
+                pairs: [
+                    {
+                        withoutH: { word: 'SONO', syllables: ['SO', 'NO'], emoji: '😴', meaning: 'VONTADE DE DORMIR' },
+                        withH:    { word: 'SONHO', syllables: ['SO', 'NHO'], emoji: '💭', meaning: 'SONHO QUE A GENTE TEM DORMINDO!' },
+                        targetIndex: 1
+                    },
+                    {
+                        withoutH: { word: 'MANA', syllables: ['MA', 'NA'], emoji: '👧', meaning: 'IRMÃ (MANA)' },
+                        withH:    { word: 'MANHA', syllables: ['MA', 'NHA'], emoji: '🥺', meaning: 'FAZENDO MANHA / DENGOSO' },
+                        targetIndex: 1
+                    },
+                    {
+                        withoutH: { word: 'NINO', syllables: ['NI', 'NO'], emoji: '👦', meaning: 'NOME DO MENINO NINO' },
+                        withH:    { word: 'NINHO', syllables: ['NI', 'NHO'], emoji: '🪺', meaning: 'NINHO DO PASSARINHO!' },
+                        targetIndex: 1
+                    },
+                    {
+                        withoutH: { word: 'MINOCA', syllables: ['MI', 'NO', 'CA'], emoji: '🤔', meaning: 'SEM O H FICA "MI-NO-CA"!' },
+                        withH:    { word: 'MINHOCA', syllables: ['MI', 'NHO', 'CA'], emoji: '🪱', meaning: 'COM O H VIRA MINHOCA!' },
+                        targetIndex: 1
+                    }
+                ]
+            },
+            'CH': {
+                badge: 'EXPERIÊNCIA COM CH: O SOM DO TRENZINHO E DA CHUVA',
+                title: 'C + H = CHA, CHE, CHI, CHO, CHU',
+                desc: 'Sozinho com A, O, U, o C faz som forte (CA-SA, CO-CO). Mas quando o H dá a mão para o C, ele faz o som do X de XÍCARA (Xhhh!):',
+                syllables: ['CHA', 'CHE', 'CHI', 'CHO', 'CHU'],
+                pairs: [
+                    {
+                        withoutH: { word: 'CATO', syllables: ['CA', 'TO'], emoji: '🤲', meaning: 'EU CATO OS BRINQUEDOS' },
+                        withH:    { word: 'CHATO', syllables: ['CHA', 'TO'], emoji: '😒', meaning: 'CHATO / PLANO' },
+                        targetIndex: 0
+                    },
+                    {
+                        withoutH: { word: 'CAVE', syllables: ['CA', 'VE'], emoji: '🕳️', meaning: 'CAVAR NA TERRA' },
+                        withH:    { word: 'CHAVE', syllables: ['CHA', 'VE'], emoji: '🔑', meaning: 'CHAVE DE ABRIR A PORTA!' },
+                        targetIndex: 0
+                    },
+                    {
+                        withoutH: { word: 'BICO', syllables: ['BI', 'CO'], emoji: '🐤', meaning: 'BICO DO PASSARINHO' },
+                        withH:    { word: 'BICHO', syllables: ['BI', 'CHO'], emoji: '🐾', meaning: 'BICHO / ANIMALZINHO!' },
+                        targetIndex: 1
+                    },
+                    {
+                        withoutH: { word: 'FACA', syllables: ['FA', 'CA'], emoji: '🍴', meaning: 'FACA DE PASSAR MANTEIGA' },
+                        withH:    { word: 'FACHA', syllables: ['FA', 'CHA'], emoji: '🔦', meaning: 'TOCHA DE LUZ (SOM DE XÁ)' },
+                        targetIndex: 1
+                    }
+                ]
+            }
+        };
+
+        let currentHFamily = 'LH';
+        let currentHPairIndex = 0;
+        let isHActive = false;
+
+        function selectHFamily(familyKey) {
+            currentHFamily = familyKey;
+            currentHPairIndex = 0;
+            isHActive = false;
+
+            // Atualiza botões de seleção da família
+            ['LH', 'NH', 'CH'].forEach(k => {
+                const btn = document.getElementById(`btn-h-${k}`);
+                if (k === familyKey) {
+                    btn.className = 'h-family-btn btn-3d bg-purple-50 border-4 border-purple-600 p-4 rounded-3xl flex items-center gap-4 text-left transition scale-[1.02]';
+                } else {
+                    btn.className = 'h-family-btn btn-3d bg-white border-4 border-transparent hover:border-purple-300 p-4 rounded-3xl flex items-center gap-4 text-left transition opacity-85';
+                }
+            });
+
+            const fam = hFamiliesData[familyKey];
+            document.getElementById('h-lab-badge').textContent = fam.badge;
+            document.getElementById('h-lab-title').textContent = fam.title;
+            document.getElementById('h-lab-desc').textContent = fam.desc;
+
+            // Renderiza barra das 5 sílabas (ex: LHA, LHE, LHI, LHO, LHU)
+            const bar = document.getElementById('h-syllable-bar');
+            bar.innerHTML = fam.syllables.map(syl => `
+                <button onclick="speakPhonetic('${syl}')" class="btn-3d bg-purple-500 hover:bg-purple-400 text-white font-kid font-bold text-lg px-4 py-2 rounded-xl flex items-center gap-1.5">
+                    <span>${syl}</span>
+                    <i class="ph-fill ph-speaker-high text-sm opacity-80"></i>
+                </button>
+            `).join('');
+
+            renderHPairsSelector();
+            renderHStage();
+        }
+
+        function renderHPairsSelector() {
+            const fam = hFamiliesData[currentHFamily];
+            const container = document.getElementById('h-pairs-selector');
+            container.innerHTML = fam.pairs.map((p, idx) => {
+                const active = idx === currentHPairIndex;
+                return `
+                    <button onclick="selectHPair(${idx})" class="btn-3d px-4 py-2 rounded-2xl font-kid font-bold text-sm sm:text-base uppercase transition ${
+                        active ? 'bg-yellow-400 text-indigo-950 border-2 border-white' : 'bg-white/15 text-white hover:bg-white/25'
+                    }">
+                        ${p.withoutH.word} ➡️ ${p.withH.word}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectHPair(idx) {
+            currentHPairIndex = idx;
+            isHActive = false;
+            renderHPairsSelector();
+            renderHStage();
+            speakCurrentHWord(false);
+        }
+
+        function renderHStage() {
+            const pair = hFamiliesData[currentHFamily].pairs[currentHPairIndex];
+            const currentData = isHActive ? pair.withH : pair.withoutH;
+
+            document.getElementById('h-stage-emoji').textContent = currentData.emoji;
+            document.getElementById('h-stage-meaning').textContent = currentData.meaning;
+
+            const badge = document.getElementById('h-stage-state-badge');
+            const toggleBtnText = document.getElementById('btn-toggle-h-text');
+            const toggleBtn = document.getElementById('btn-toggle-h');
+
+            if (isHActive) {
+                badge.className = 'bg-purple-600 text-white text-xs font-black px-3 py-1 rounded-full uppercase';
+                badge.textContent = `✨ COM O "H" MÁGICO (${currentHFamily})!`;
+                toggleBtnText.textContent = 'TIRAR O "H" PARA COMPARAR';
+                toggleBtn.className = 'btn-3d bg-slate-200 hover:bg-slate-300 text-slate-800 font-kid font-bold text-lg sm:text-xl px-6 py-4 rounded-2xl flex items-center gap-3 uppercase';
+            } else {
+                badge.className = 'bg-slate-200 text-slate-700 text-xs font-black px-3 py-1 rounded-full uppercase';
+                badge.textContent = 'SEM O "H" (SOM NORMAL)';
+                toggleBtnText.textContent = 'COLOCAR O "H" NO MEIO!';
+                toggleBtn.className = 'btn-3d btn-3d-amber bg-amber-400 hover:bg-amber-300 text-indigo-950 font-kid font-bold text-lg sm:text-xl px-6 py-4 rounded-2xl flex items-center gap-3 uppercase';
+            }
+
+            // Blocos de sílabas grandes
+            const sylContainer = document.getElementById('h-stage-syllables');
+            sylContainer.innerHTML = currentData.syllables.map((syl, idx) => {
+                const isTarget = idx === pair.targetIndex;
+                return `
+                    <button onclick="speakPhonetic('${syl}')" class="animate-pop btn-3d px-6 py-4 rounded-3xl font-kid font-bold text-4xl sm:text-5xl border-4 transition flex items-center gap-2 ${
+                        isTarget && isHActive
+                            ? 'bg-purple-50 border-purple-500 magic-glow'
+                            : 'bg-slate-50 border-slate-300'
+                    }">
+                        <span>${formatSyllableHTML(syl)}</span>
+                    </button>
+                `;
+            }).join('<span class="font-kid text-3xl text-slate-300 font-bold">-</span>');
+        }
+
+        function toggleHMagic() {
+            isHActive = !isHActive;
+            renderHStage();
+            speakCurrentHWord(true);
+            if (isHActive) triggerMiniConfetti();
+        }
+
+        function speakCurrentHWord(withSyllables = true) {
+            const pair = hFamiliesData[currentHFamily].pairs[currentHPairIndex];
+            const currentData = isHActive ? pair.withH : pair.withoutH;
+            if (withSyllables) {
+                speakWordWithSyllables(currentData.syllables, currentData.word);
+            } else {
+                speakPhonetic(currentData.word);
+            }
+        }
+
+        function saveCurrentHWord() {
+            const pair = hFamiliesData[currentHFamily].pairs[currentHPairIndex];
+            const currentData = isHActive ? pair.withH : pair.withoutH;
+            addWordToDiscoveries({
+                word: currentData.word,
+                syllables: currentData.syllables,
+                emoji: currentData.emoji,
+                trick: isHActive ? `SEGREDO DO ${currentHFamily}` : 'SÍLABA SIMPLES'
+            });
+        }
+
+        // ==========================================
+        // 4. DADOS E LÓGICA DO MÓDULO 2: VOGAIS NA FRENTE (AR, AS, AN/AM, AL)
+        // ==========================================
+        const vowelFamiliesData = {
+            'AR': {
+                icon: '🏴‍☠️',
+                subtitle: 'O MOTORZINHO E O PIRATA NO FINAL DA SÍLABA',
+                title: 'AR, ER, IR, OR, UR — A VOGAL ABRE E O "R" TREME!',
+                story: 'Rafael, aqui a vogal fala primeiro! A gente abre a boca para o A, E, I, O, U e logo depois faz o motorzinho do pirata com a língua ou a garganta: Aaaarrr! Ooorrr!',
+                sounds: [
+                    { syl: 'AR', hint: 'ÁR DE ÁRVORE', phonetic: 'ÁR! A mais R faz ÁR!' },
+                    { syl: 'ER', hint: 'ÉR DE ERVILHA', phonetic: 'ÉR! E mais R faz ÉR!' },
+                    { syl: 'IR', hint: 'ÍR DE IRMÃO', phonetic: 'ÍR! I mais R faz ÍR!' },
+                    { syl: 'OR', hint: 'ÓR DE PORTA', phonetic: 'ÓR! O mais R faz ÓR!' },
+                    { syl: 'UR', hint: 'ÚR DE URSO', phonetic: 'ÚR! U mais R faz ÚR!' }
+                ],
+                words: [
+                    { word: 'GARFO', syllables: ['GAR', 'FO'], emoji: '🍴', trick: 'AR NO MEIO (GAR)' },
+                    { word: 'PORTA', syllables: ['POR', 'TA'], emoji: '🚪', trick: 'OR NO MEIO (POR)' },
+                    { word: 'URSO', syllables: ['UR', 'SO'], emoji: '🐻', trick: 'COMEÇA COM UR' },
+                    { word: 'ÁRVORE', syllables: ['ÁR', 'VO', 'RE'], emoji: '🌳', trick: 'COMEÇA COM ÁR' },
+                    { word: 'CIRCO', syllables: ['CIR', 'CO'], emoji: '🎪', trick: 'IR NO MEIO (CIR)' },
+                    { word: 'BARCO', syllables: ['BAR', 'CO'], emoji: '⛵', trick: 'AR NO MEIO (BAR)' }
+                ]
+            },
+            'AS': {
+                icon: '🐍',
+                subtitle: 'O PNEU ESVAZIANDO OU A COBRINHA NO FINAL',
+                title: 'AS, ES, IS, OS, US — A VOGAL FALA E O "S" ASSOBIA!',
+                story: 'Rafael, quando o S vem depois da vogal, primeiro a vogal fala e depois a gente solta o ar igual a uma cobrinha ou pneu esvaziando: Assss! Essss!',
+                sounds: [
+                    { syl: 'AS', hint: 'ÁS DE CASTELO', phonetic: 'ÁS! A com S no final faz Ássss!' },
+                    { syl: 'ES', hint: 'ÉS DE ESCADA', phonetic: 'ÉS! E com S no final faz Éssss!' },
+                    { syl: 'IS', hint: 'ÍS DE ISCA', phonetic: 'ÍS! I com S no final faz Íssss!' },
+                    { syl: 'OS', hint: 'ÓS DE MOSCA', phonetic: 'ÓS! O com S no final faz Óssss!' },
+                    { syl: 'US', hint: 'ÚS DE FUSCA', phonetic: 'ÚS! U com S no final faz Ússss!' }
+                ],
+                words: [
+                    { word: 'ESCADA', syllables: ['ES', 'CA', 'DA'], emoji: '🪜', trick: 'COMEÇA COM ES' },
+                    { word: 'ESPADA', syllables: ['ES', 'PA', 'DA'], emoji: '⚔️', trick: 'COMEÇA COM ES' },
+                    { word: 'CASTELO', syllables: ['CAS', 'TE', 'LO'], emoji: '🏰', trick: 'AS EM CAS' },
+                    { word: 'FUSCA', syllables: ['FUS', 'CA'], emoji: '🚗', trick: 'US EM FUS' },
+                    { word: 'MOSCA', syllables: ['MOS', 'CA'], emoji: '🪰', trick: 'OS EM MOS' },
+                    { word: 'LÁPIS', syllables: ['LÁ', 'PIS'], emoji: '✏️', trick: 'TERMINA COM IS' }
+                ]
+            },
+            'AN': {
+                icon: '👃',
+                subtitle: 'A MOLA NO NARIZ + OS IRMÃOS P E B',
+                title: 'AN, EN, IN, ON, UN & AM, EM, IM, OM, UM',
+                story: 'Rafael, quando o N ou o M ficam no final da sílaba, o som da vogal sobe direto para o nariz: Ãnnn! E lembre do segredo: antes dos irmãos P e B, quem dá a mão é sempre o M!',
+                sounds: [
+                    { syl: 'AN / AM', hint: 'ÃN DE ANJO / TAMPA', phonetic: 'ÃN! O som sobe pelo nariz: ÃN!' },
+                    { syl: 'EN / EM', hint: 'ÊN DE DENTE / TEMPO', phonetic: 'ÊN! Som no nariz: ÊN!' },
+                    { syl: 'IN / IM', hint: 'ÎN DE CINTO / LIMPO', phonetic: 'ÎN! Som no nariz: ÎN!' },
+                    { syl: 'ON / OM', hint: 'ÕN DE PONTE / BOMBEIRO', phonetic: 'ÕN! Som no nariz: ÕN!' },
+                    { syl: 'UN / UM', hint: 'ÛN DE MUNDO / UMBIGO', phonetic: 'ÛN! Som no nariz: ÛN!' }
+                ],
+                words: [
+                    { word: 'DENTE', syllables: ['DEN', 'TE'], emoji: '🦷', trick: 'USA "N" ANTES DO T' },
+                    { word: 'MORANGO', syllables: ['MO', 'RAN', 'GO'], emoji: '🍓', trick: 'USA "N" ANTES DO G' },
+                    { word: 'DIAMANTE', syllables: ['DI', 'A', 'MAN', 'TE'], emoji: '💎', trick: 'USA "N" ANTES DO T' },
+                    { word: 'TAMPA', syllables: ['TAM', 'PA'], emoji: '🍲', trick: '⭐ USA "M" ANTES DO P!', isPB: true },
+                    { word: 'BOMBEIRO', syllables: ['BOM', 'BEI', 'RO'], emoji: '🚒', trick: '⭐ USA "M" ANTES DO B!', isPB: true },
+                    { word: 'AMBULÂNCIA', syllables: ['AM', 'BU', 'LÂN', 'CIA'], emoji: '🚑', trick: '⭐ USA "M" ANTES DO B!', isPB: true }
+                ]
+            },
+            'AL': {
+                icon: '☀️',
+                subtitle: 'O DISFARCE DO L NO FINAL DA SÍLABA',
+                title: 'AL, EL, IL, OL, UL — ESCREVE COM "L", MAS PARECE "U"!',
+                story: 'Rafael, olha que curioso: quando o L fica no final da sílaba, como em SOL, SAL, AZUL e DÁLMATA, a gente escreve a letra L, mas o som que sai da boca parece um U!',
+                sounds: [
+                    { syl: 'AL', hint: 'ÁL DE SAL / BALDE', phonetic: 'ÁU! Se escreve A com L, e faz som de ÁU!' },
+                    { syl: 'EL', hint: 'ÉL DE ANEL / MEL', phonetic: 'ÉU! Se escreve E com L, e faz som de ÉU!' },
+                    { syl: 'IL', hint: 'ÍL DE FUNIL', phonetic: 'ÍU! Se escreve I com L, e faz som de ÍU!' },
+                    { syl: 'OL', hint: 'ÓL DE SOL / FUTEBOL', phonetic: 'ÓU! Se escreve O com L, e faz som de ÓU!' },
+                    { syl: 'UL', hint: 'ÚL DE AZUL / PULGA', phonetic: 'ÚU! Se escreve U com L, e faz som de ÚU!' }
+                ],
+                words: [
+                    { word: 'SOL', syllables: ['SOL'], emoji: '☀️', trick: 'TERMINA COM OL' },
+                    { word: 'AZUL', syllables: ['A', 'ZUL'], emoji: '🔵', trick: 'TERMINA COM UL' },
+                    { word: 'BALDE', syllables: ['BAL', 'DE'], emoji: '🪣', trick: 'AL NO COMEÇO (BAL)' },
+                    { word: 'DÁLMATA', syllables: ['DÁL', 'MA', 'TA'], emoji: '🐶', trick: 'AL EM DÁL' },
+                    { word: 'JORNAL', syllables: ['JOR', 'NAL'], emoji: '📰', trick: 'OR + AL NO FINAL' },
+                    { word: 'VULCÃO', syllables: ['VUL', 'CÃO'], emoji: '🌋', trick: 'UL EM VUL' }
+                ]
+            }
+        };
+
+        let currentVFFamily = 'AR';
+
+        function selectVowelFamily(vfKey) {
+            currentVFFamily = vfKey;
+            const data = vowelFamiliesData[vfKey];
+
+            // Atualiza abas
+            ['AR', 'AS', 'AN', 'AL'].forEach(k => {
+                const btn = document.getElementById(`btn-vf-${k}`);
+                if (k === vfKey) {
+                    btn.className = 'vf-btn btn-3d bg-indigo-600 text-white p-4 rounded-3xl flex flex-col items-center text-center gap-1 border-4 border-indigo-800 scale-[1.02]';
+                } else {
+                    btn.className = 'vf-btn btn-3d bg-white text-slate-800 p-4 rounded-3xl flex flex-col items-center text-center gap-1 border-4 border-slate-200 hover:border-indigo-300';
+                }
+            });
+
+            document.getElementById('vf-icon').textContent = data.icon;
+            document.getElementById('vf-subtitle').textContent = data.subtitle;
+            document.getElementById('vf-title').textContent = data.title;
+            document.getElementById('vf-story').textContent = data.story;
+
+            // Mostra ou esconde o banner especial dos irmãos P e B
+            const pbBanner = document.getElementById('pb-rule-banner');
+            if (vfKey === 'AN') {
+                pbBanner.classList.remove('hidden');
+            } else {
+                pbBanner.classList.add('hidden');
+            }
+
+            // Renderiza os 5 botões sonoros (AR, ER, IR, OR, UR)
+            const soundGrid = document.getElementById('vf-sound-buttons');
+            soundGrid.innerHTML = data.sounds.map(s => `
+                <button onclick="speakPhonetic('${s.phonetic}')" class="btn-3d bg-gradient-to-b from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white p-3 sm:p-4 rounded-2xl flex flex-col items-center justify-center gap-1">
+                    <span class="font-kid font-bold text-2xl sm:text-3xl tracking-wider">${s.syl}</span>
+                    <span class="text-[11px] font-bold text-purple-100 uppercase">${s.hint}</span>
+                </button>
+            `).join('');
+
+            // Renderiza os cards de palavras
+            const wordsGrid = document.getElementById('vf-words-grid');
+            wordsGrid.innerHTML = data.words.map((w, idx) => `
+                <div class="bg-slate-50 rounded-3xl p-5 border-3 ${w.isPB ? 'border-amber-400 bg-amber-50/40' : 'border-slate-200'} flex flex-col justify-between gap-4 hover:shadow-md transition">
+                    <div class="flex items-center justify-between">
+                        <span class="text-4xl">${w.emoji}</span>
+                        <span class="text-xs font-black px-2.5 py-1 rounded-full uppercase ${w.isPB ? 'bg-amber-300 text-amber-950' : 'bg-indigo-100 text-indigo-800'}">
+                            ${w.trick}
+                        </span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-1.5 py-2">
+                        ${w.syllables.map(syl => `
+                            <button onclick="speakPhonetic('${syl}')" class="btn-3d bg-white px-3.5 py-2 rounded-2xl border-2 border-slate-300 font-kid font-bold text-2xl hover:border-purple-500">
+                                ${formatSyllableHTML(syl)}
+                            </button>
+                        `).join('<span class="text-slate-300 font-bold">-</span>')}
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button onclick='speakWordWithSyllables(${JSON.stringify(w.syllables)}, "${w.word}")' class="flex-1 btn-3d bg-indigo-600 hover:bg-indigo-500 text-white font-kid font-bold py-2.5 px-3 rounded-xl text-xs sm:text-sm uppercase flex items-center justify-center gap-1.5">
+                            <i class="ph-fill ph-speaker-high text-lg"></i> OUVIR PALAVRA
+                        </button>
+                        <button onclick='addWordToDiscoveries(${JSON.stringify(w)})' class="btn-3d bg-emerald-500 hover:bg-emerald-400 text-white p-2.5 rounded-xl" title="Guardar nas Descobertas">
+                            <i class="ph-fill ph-star text-lg"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function speakCurrentVFStory() {
+            const data = vowelFamiliesData[currentVFFamily];
+            speakPhonetic(data.story);
+        }
+
+        // ==========================================
+        // 5. MÓDULO 3: SUPER-AMIGOS (QU, R vs RR, S vs SS)
+        // ==========================================
+        const friendsData = {
+            'QU': {
+                title: 'O MELHOR AMIGO DO "Q" É O "U"!',
+                story: 'Rafael, você já descobriu esse segredo! A letra Q é muito apegada ao amigo U. Em todas as palavras, o U fica grudado do lado do Q!',
+                comparisons: [
+                    { word: 'QUATRO', syllables: ['QUA', 'TRO'], emoji: '4️⃣', note: 'NO "QUA", A GENTE ESCUTA O SOM DO U!' },
+                    { word: 'QUADRO', syllables: ['QUA', 'DRO'], emoji: '🖼️', note: 'NO "QUA", O U APARECE E FALA JUNTO!' },
+                    { word: 'QUEIJO', syllables: ['QUEI', 'JO'], emoji: '🧀', note: 'NO "QUE", O U SEGURA A MÃO DO Q QUIETINHO!' },
+                    { word: 'QUIABO', syllables: ['QUI', 'A', 'BO'], emoji: '🥬', note: 'NO "QUI", O U TAMBÉM ESTÁ SEMPRE JUNTO!' }
+                ]
+            },
+            'RR': {
+                title: '1 "R" FRACO (CÓCEGAS) vs 2 "RR" FORTES (LEÃO)!',
+                story: 'No meio de duas vogais, um R sozinho fica com cócegas na língua (como em ARANHA, CARO e MURO). Para fazer o som forte no meio da palavra, ele chama o irmão gêmeo RR (como em CARRO e BARRACA)!',
+                comparisons: [
+                    { word: 'CARO', syllables: ['CA', 'RO'], emoji: '💰', note: '1 R SÓ: A LÍNGUA TREME FRAQUINHO (CA-RO)' },
+                    { word: 'CARRO', syllables: ['CA', 'RRO'], emoji: '🏎️', note: '2 RR JUNTOS: SOM FORTE NA GARGANTA (CA-RRO)!' },
+                    { word: 'MURO', syllables: ['MU', 'RO'], emoji: '🧱', note: '1 R SÓ: MURO DA CASA (MU-RO)' },
+                    { word: 'BEZERRO', syllables: ['BE', 'ZE', 'RRO'], emoji: '🐮', note: '2 RR FORTES: BE-ZE-RRO!' }
+                ]
+            },
+            'SS': {
+                title: '1 "S" COM SOM DE ABELHA (Z) vs 2 "SS" FORTES!',
+                story: 'Quando um S fica sozinho no meio de duas vogais, ele imita a abelhinha Zzzz (como em CASA, MESA e ISABELA). Para manter o som de S forte no meio, chamamos os gêmeos SS (como em PÁSSARO e DINOSSAURO)!',
+                comparisons: [
+                    { word: 'CASA', syllables: ['CA', 'SA'], emoji: '🏠', note: '1 S ENTRE VOGAIS: FAZ SOM DE ZZZ (CA-ZA)!' },
+                    { word: 'PÁSSARO', syllables: ['PÁ', 'SSA', 'RO'], emoji: '🐦', note: '2 SS JUNTOS: ASSOBIA FORTE (PÁ-SSA-RO)!' },
+                    { word: 'ISABELA', syllables: ['I', 'SA', 'BE', 'LA'], emoji: '👧', note: '1 S ENTRE VOGAIS: SOM DE ZZZ!' },
+                    { word: 'DINOSSAURO', syllables: ['DI', 'NO', 'SSAU', 'RO'], emoji: '🦖', note: '2 SS JUNTOS: DINOSSAURO!' }
+                ]
+            }
+        };
+
+        function selectFriendRule(ruleKey) {
+            ['QU', 'RR', 'SS'].forEach(k => {
+                const btn = document.getElementById(`btn-fr-${k}`);
+                if (k === ruleKey) {
+                    btn.className = 'fr-btn btn-3d bg-sky-600 text-white p-5 rounded-3xl flex items-center gap-4 border-4 border-sky-800 text-left scale-[1.02]';
+                } else {
+                    btn.className = 'fr-btn btn-3d bg-white text-slate-800 p-5 rounded-3xl flex items-center gap-4 border-4 border-slate-200 text-left hover:border-sky-300';
+                }
+            });
+
+            const data = friendsData[ruleKey];
+            const stage = document.getElementById('friends-stage');
+
+            stage.innerHTML = `
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4 bg-sky-50 p-5 rounded-3xl border-2 border-sky-200">
+                    <div>
+                        <span class="bg-sky-200 text-sky-900 text-xs font-black px-3 py-1 rounded-full uppercase">REGRA DOS SUPER-AMIGOS</span>
+                        <h3 class="font-kid text-2xl sm:text-3xl font-bold text-slate-800 uppercase mt-1">${data.title}</h3>
+                        <p class="text-slate-600 font-semibold text-sm sm:text-base mt-1">${data.story}</p>
+                    </div>
+                    <button onclick="speakPhonetic('${data.story}')" class="btn-3d btn-3d-blue bg-blue-600 hover:bg-blue-500 text-white font-kid font-bold px-5 py-3.5 rounded-2xl flex items-center gap-2 uppercase flex-shrink-0">
+                        <i class="ph-fill ph-speaker-high text-2xl"></i> OUVIR HISTÓRIA
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    ${data.comparisons.map(item => `
+                        <div class="bg-slate-50 rounded-3xl p-5 border-2 border-slate-200 flex flex-col justify-between gap-4">
+                            <div class="flex items-center gap-3">
+                                <span class="text-5xl">${item.emoji}</span>
+                                <p class="text-xs font-extrabold text-slate-600 uppercase">${item.note}</p>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-center gap-2 py-2">
+                                ${item.syllables.map(s => `
+                                    <button onclick="speakPhonetic('${s}')" class="btn-3d bg-white px-4 py-2.5 rounded-2xl border-2 border-slate-300 font-kid font-bold text-3xl">
+                                        ${formatSyllableHTML(s)}
+                                    </button>
+                                `).join('<span class="text-slate-300 font-bold">-</span>')}
+                            </div>
+                            <button onclick='speakWordWithSyllables(${JSON.stringify(item.syllables)}, "${item.word}")' class="btn-3d bg-sky-600 hover:bg-sky-500 text-white font-kid font-bold py-2.5 rounded-xl uppercase text-sm flex items-center justify-center gap-2">
+                                <i class="ph-fill ph-speaker-high text-lg"></i> OUVIR: ${item.word}
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // ==========================================
+        // 6. MÓDULO 4: DESAFIO DE CONSTRUÇÃO + OFICINA LIVRE
+        // ==========================================
+        const challengesList = [
+            { word: 'MINHOCA', syllables: ['MI', 'NHO', 'CA'], missingIndex: 1, options: ['NO', 'NHO', 'LHO', 'MO'], emoji: '🪱', hint: 'SOM QUE SOBE PELO NARIZ (N + H)', clue: 'VIVE NA TERRA E TEM "NHO" NO MEIO!' },
+            { word: 'COELHO', syllables: ['CO', 'E', 'LHO'], missingIndex: 2, options: ['LO', 'LHO', 'NHO', 'RO'], emoji: '🐰', hint: 'LÍNGUA NO CÉU DA BOCA (L + H)', clue: 'COME CENOURA E TERMINA COM "LHO"!' },
+            { word: 'GARFO', syllables: ['GAR', 'FO'], missingIndex: 0, options: ['GA', 'GAR', 'GRA', 'GAS'], emoji: '🍴', hint: 'TEM O MOTORZINHO DO "R" NO FINAL DA SÍLABA', clue: 'USAMOS PARA COMER MACARRÃO!' },
+            { word: 'PORTA', syllables: ['POR', 'TA'], missingIndex: 0, options: ['PO', 'POR', 'PRO', 'POS'], emoji: '🚪', hint: 'ABRE COM "PO" E TREME O "R" NO FINAL', clue: 'ABRE E FECHA NA ENTRADA DA CASA!' },
+            { word: 'ESCADA', syllables: ['ES', 'CA', 'DA'], missingIndex: 0, options: ['SE', 'ES', 'EC', 'AS'], emoji: '🪜', hint: 'O "E" FALA PRIMEIRO E O "S" ASSOBIA DEPOIS', clue: 'USAMOS PARA SUBIR BEM ALTO!' },
+            { word: 'TAMPA', syllables: ['TAM', 'PA'], missingIndex: 0, options: ['TA', 'TAN', 'TAM', 'TRA'], emoji: '🍲', hint: 'ANTES DO IRMÃO "P", QUEM DÁ A MÃO É O "M"!', clue: 'FECHA A PANELA E TEM "P" DEPOIS!' },
+            { word: 'DENTE', syllables: ['DEN', 'TE'], missingIndex: 0, options: ['DE', 'DEN', 'DEM', 'DRE'], emoji: '🦷', hint: 'MOLA NO NARIZ ANTES DA LETRA T (USA N)', clue: 'ESCOVAMOS TODO DIA APÓS COMER!' },
+            { word: 'ARANHA', syllables: ['A', 'RA', 'NHA'], missingIndex: 2, options: ['NA', 'NHA', 'LHA', 'CHA'], emoji: '🕷️', hint: 'O "H" FAZ CÓCEGAS NO "N"!', clue: 'FAZ A TEIA E TERMINA COM "NHA"!' },
+            { word: 'CHAVE', syllables: ['CHA', 'VE'], missingIndex: 0, options: ['CA', 'CHA', 'SA', 'JA'], emoji: '🔑', hint: 'C + H FAZ SOM DE TRENZINHO (XHHH)', clue: 'ABRE O CADEADO E A PORTA!' },
+            { word: 'CASTELO', syllables: ['CAS', 'TE', 'LO'], missingIndex: 0, options: ['CA', 'CAS', 'CAR', 'CRA'], emoji: '🏰', hint: 'TEM O ASSOBIO DO "S" DEPOIS DO CA', clue: 'ONDE MORAM O REI E A RAINHA!' },
+            { word: 'AZUL', syllables: ['A', 'ZUL'], missingIndex: 1, options: ['ZU', 'ZUL', 'ZUR', 'ZUS'], emoji: '🔵', hint: 'ESCREVE COM "L" NO FINAL, MAS PARECE "U"!', clue: 'A COR DO CÉU!' },
+            { word: 'BOMBEIRO', syllables: ['BOM', 'BEI', 'RO'], missingIndex: 0, options: ['BO', 'BON', 'BOM', 'BRO'], emoji: '🚒', hint: 'ANTES DO IRMÃO "B", QUEM ENTRA É O "M"!', clue: 'APAGA O FOGO COM A MANGUEIRA!' },
+            { word: 'QUEIJO', syllables: ['QUEI', 'JO'], missingIndex: 0, options: ['CEI', 'QUEI', 'GEI', 'TEI'], emoji: '🧀', hint: 'O AMIGO "U" SEMPRE JUNTO DO "Q"', clue: 'O RATINHO ADORA COMER!' },
+            { word: 'URSO', syllables: ['UR', 'SO'], missingIndex: 0, options: ['RU', 'UR', 'US', 'UL'], emoji: '🐻', hint: 'COMEÇA COM A VOGAL "U" E O MOTORZINHO "R"', clue: 'GRANDE, PELUDO E GOSTA DE MEL!' }
+        ];
+
+        let currentChallengeIdx = 0;
+        let challengeSolved = false;
+        let challengeScore = 0;
+
+        function renderChallenge() {
+            const ch = challengesList[currentChallengeIdx];
+            challengeSolved = false;
+
+            document.getElementById('challenge-emoji').textContent = ch.emoji;
+            document.getElementById('challenge-hint-badge').textContent = `DICA: ${ch.hint}`;
+            document.getElementById('challenge-clue').textContent = ch.clue;
+            document.getElementById('challenge-counter').textContent = `PALAVRA ${currentChallengeIdx + 1} DE ${challengesList.length}`;
+
+            const fb = document.getElementById('challenge-feedback');
+            fb.classList.add('hidden');
+
+            // Renderiza os slots da palavra
+            const slotsEl = document.getElementById('challenge-slots');
+            slotsEl.innerHTML = ch.syllables.map((syl, idx) => {
+                if (idx === ch.missingIndex) {
+                    return `
+                        <div id="missing-slot" class="w-28 h-20 rounded-3xl border-4 border-dashed border-purple-500 bg-purple-50 flex items-center justify-center font-kid font-bold text-3xl text-purple-400">
+                            ?
+                        </div>
+                    `;
+                }
+                return `
+                    <button onclick="speakPhonetic('${syl}')" class="btn-3d bg-white px-5 h-20 rounded-3xl border-4 border-slate-300 font-kid font-bold text-3xl flex items-center justify-center">
+                        ${formatSyllableHTML(syl)}
+                    </button>
+                `;
+            }).join('<span class="font-kid text-3xl text-slate-300 font-bold">-</span>');
+
+            // Renderiza as 4 opções
+            const optsEl = document.getElementById('challenge-options');
+            optsEl.innerHTML = ch.options.map(opt => `
+                <button onclick="checkChallengeOption('${opt}', this)" class="btn-3d bg-white hover:bg-indigo-50 border-3 border-indigo-200 py-4 px-3 rounded-2xl font-kid font-bold text-2xl sm:text-3xl text-slate-800 flex items-center justify-center gap-2">
+                    <span>${formatSyllableHTML(opt)}</span>
+                </button>
+            `).join('');
+        }
+
+        function checkChallengeOption(selectedSyl, btnElement) {
+            const ch = challengesList[currentChallengeIdx];
+            const correctSyl = ch.syllables[ch.missingIndex];
+            const fb = document.getElementById('challenge-feedback');
+
+            // Sempre fala o som da peça que o Rafael tocou para ele experimentar o som!
+            speakPhonetic(selectedSyl);
+
+            if (selectedSyl === correctSyl) {
+                if (!challengeSolved) {
+                    challengeSolved = true;
+                    challengeScore++;
+                    document.getElementById('challenge-score').textContent = challengeScore;
+                }
+
+                // Preenche o slot vazio com a resposta certa
+                const slot = document.getElementById('missing-slot');
+                if (slot) {
+                    slot.className = 'animate-pop px-6 h-20 rounded-3xl border-4 border-emerald-500 bg-emerald-50 flex items-center justify-center font-kid font-bold text-3xl magic-glow';
+                    slot.innerHTML = formatSyllableHTML(correctSyl);
+                }
+
+                btnElement.className = 'btn-3d bg-emerald-500 text-white border-3 border-emerald-700 py-4 px-3 rounded-2xl font-kid font-bold text-2xl sm:text-3xl flex items-center justify-center';
+
+                fb.className = 'w-full p-4 rounded-2xl font-kid font-bold text-base sm:text-lg uppercase bg-emerald-100 text-emerald-900 border-2 border-emerald-400 animate-pop';
+                fb.innerHTML = `🎉 MUITO BEM, RAFAEL! <strong>${ch.syllables.join(' - ')}</strong> FORMA <strong>${ch.word}</strong>!`;
+                fb.classList.remove('hidden');
+
+                triggerMiniConfetti();
+                setTimeout(() => {
+                    speakWordWithSyllables(ch.syllables, ch.word);
+                }, 650);
+            } else {
+                btnElement.className = 'btn-3d bg-rose-100 text-rose-800 border-3 border-rose-400 py-4 px-3 rounded-2xl font-kid font-bold text-2xl sm:text-3xl flex items-center justify-center opacity-75';
+                fb.className = 'w-full p-4 rounded-2xl font-kid font-bold text-sm sm:text-base uppercase bg-amber-100 text-amber-900 border-2 border-amber-300';
+                fb.innerHTML = `👂 ESCUTE O SOM DE <strong>"${selectedSyl}"</strong>... QUASE LÁ! TENTE OUTRA PEÇA PARA FORMAR <strong>${ch.word}</strong>!`;
+                fb.classList.remove('hidden');
+            }
+        }
+
+        function speakChallengeTarget() {
+            const ch = challengesList[currentChallengeIdx];
+            speakPhonetic(ch.word);
+        }
+
+        function nextChallenge() {
+            currentChallengeIdx = (currentChallengeIdx + 1) % challengesList.length;
+            renderChallenge();
+            speakChallengeTarget();
+        }
+
+        function prevChallenge() {
+            currentChallengeIdx = (currentChallengeIdx - 1 + challengesList.length) % challengesList.length;
+            renderChallenge();
+            speakChallengeTarget();
+        }
+
+        // ==========================================
+        // 7. ANALISADOR LIVRE E PERSISTÊNCIA DO DICIONÁRIO DO RAFAEL
+        // ==========================================
+        const quickEmojis = ['🚛', '🚀', '🦖', '🕷️', '🪱', '🐰', '🏰', '⚔️', '🚒', '🚑', '🍓', '🦁', '🐢', '🦋', '⚽', '🎸', '🌈', '⭐'];
+        let selectedCustomEmoji = '🚛';
+
+        function initCustomBuilder() {
+            const picker = document.getElementById('custom-emoji-picker');
+            picker.innerHTML = quickEmojis.map(em => `
+                <button onclick="selectCustomEmoji('${em}')" class="text-2xl p-2 rounded-xl hover:bg-amber-100 transition ${em === selectedCustomEmoji ? 'bg-amber-200 ring-2 ring-amber-500' : ''}">
+                    ${em}
+                </button>
+            `).join('');
+            updateCustomPreview();
+        }
+
+        function selectCustomEmoji(em) {
+            selectedCustomEmoji = em;
+            document.getElementById('custom-preview-emoji').textContent = em;
+            initCustomBuilder();
+        }
+
+        function parseCustomSyllables() {
+            const raw = document.getElementById('custom-word-input').value.toUpperCase();
+            return raw.split(/[-–—\s]+/).map(s => s.trim()).filter(Boolean);
+        }
+
+        function detectPhoneticTricks(fullWord) {
+            const w = fullWord.toUpperCase();
+            const tricks = [];
+            if (w.includes('NH')) tricks.push('NH (SOM NO NARIZ)');
+            if (w.includes('LH')) tricks.push('LH (LÍNGUA NO CÉU DA BOCA)');
+            if (w.includes('CH')) tricks.push('CH (SOM DE X)');
+            if (w.includes('QU')) tricks.push('AMIGOS Q+U');
+            if (w.includes('RR')) tricks.push('GÊMEOS RR FORTE');
+            if (w.includes('SS')) tricks.push('GÊMEOS SS FORTE');
+            if (/[AEIOUÁÉÍÓÚÂÊÔ]R(?![AEIOUÁÉÍÓÚÂÊÔ])/.test(w)) tricks.push('VOGAL + R (MOTORZINHO)');
+            if (/[AEIOUÁÉÍÓÚÂÊÔ]S(?![AEIOUÁÉÍÓÚÂÊÔ])/.test(w)) tricks.push('VOGAL + S (COBRINHA)');
+            if (/[AEIOUÁÉÍÓÚÂÊÔ]M[PB]/.test(w)) tricks.push('M ANTES DOS IRMÃOS P/B');
+            else if (/[AEIOUÁÉÍÓÚÂÊÔ][MN](?![AEIOUÁÉÍÓÚÂÊÔ])/.test(w)) tricks.push('VOGAL + N/M (SOM NO NARIZ)');
+            if (/[AEIOUÁÉÍÓÚÂÊÔ]L(?![AEIOUÁÉÍÓÚÂÊÔ])/.test(w)) tricks.push('L COM SOM DE U');
+            if (w.includes('ÃO') || w.includes('ÃE') || w.includes('Ã')) tricks.push('TIL (~)');
+
+            return tricks.length > 0 ? `TRUQUES ENCONTRADOS: ${tricks.join(' • ')}` : 'SÍLABAS CONSTRUTIVAS';
+        }
+
+        function updateCustomPreview() {
+            const syllables = parseCustomSyllables();
+            const fullWord = syllables.join('');
+            const blocksContainer = document.getElementById('custom-preview-blocks');
+
+            if (syllables.length === 0) {
+                blocksContainer.innerHTML = '<span class="text-slate-400 font-kid font-bold">DIGITE UMA PALAVRA ACIMA...</span>';
+                document.getElementById('custom-detected-tricks').textContent = '';
+                return;
+            }
+
+            blocksContainer.innerHTML = syllables.map(syl => `
+                <button onclick="speakPhonetic('${syl}')" class="btn-3d bg-white px-4 py-2 rounded-2xl border-2 border-slate-300 font-kid font-bold text-2xl">
+                    ${formatSyllableHTML(syl)}
+                </button>
+            `).join('<span class="text-slate-400 font-bold">-</span>');
+
+            document.getElementById('custom-detected-tricks').textContent = detectPhoneticTricks(fullWord);
+        }
+
+        function speakCustomWord() {
+            const syllables = parseCustomSyllables();
+            if (syllables.length === 0) return;
+            speakWordWithSyllables(syllables, syllables.join(''));
+        }
+
+        function saveCustomWordToDictionary() {
+            const syllables = parseCustomSyllables();
+            if (syllables.length === 0) return;
+            const fullWord = syllables.join('');
+            addWordToDiscoveries({
+                word: fullWord,
+                syllables: syllables,
+                emoji: selectedCustomEmoji,
+                trick: detectPhoneticTricks(fullWord).replace('TRUQUES ENCONTRADOS: ', '')
+            });
+        }
+
+        // Persistência em localStorage com palavras iniciais do universo do Rafael
+        const STORAGE_KEY = 'rafael_syllable_discoveries_v1';
+        const defaultDiscoveries = [
+            { word: 'COELHO', syllables: ['CO', 'E', 'LHO'], emoji: '🐰', trick: 'LH (LÍNGUA NO CÉU DA BOCA)' },
+            { word: 'MINHOCA', syllables: ['MI', 'NHO', 'CA'], emoji: '🪱', trick: 'NH (SOM NO NARIZ)' },
+            { word: 'GARFO', syllables: ['GAR', 'FO'], emoji: '🍴', trick: 'AR (MOTORZINHO NO FINAL)' },
+            { word: 'PORTA', syllables: ['POR', 'TA'], emoji: '🚪', trick: 'OR (MOTORZINHO NO FINAL)' },
+            { word: 'DENTE', syllables: ['DEN', 'TE'], emoji: '🦷', trick: 'EN (MOLA NO NARIZ)' },
+            { word: 'BOMBEIRO', syllables: ['BOM', 'BEI', 'RO'], emoji: '🚒', trick: 'M ANTES DO IRMÃO B' }
+        ];
+
+        function getDiscoveries() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultDiscoveries));
+                    return defaultDiscoveries;
+                }
+                return JSON.parse(raw);
+            } catch (e) {
+                return defaultDiscoveries;
+            }
+        }
+
+        function addWordToDiscoveries(item) {
+            const list = getDiscoveries();
+            const exists = list.some(d => d.word.toUpperCase() === item.word.toUpperCase());
+            if (!exists) {
+                list.unshift({
+                    word: item.word.toUpperCase(),
+                    syllables: item.syllables.map(s => s.toUpperCase()),
+                    emoji: item.emoji || '⭐',
+                    trick: item.trick || 'DESCOBERTA DO RAFAEL'
+                });
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                } catch (e) {}
+            }
+            renderDiscoveries();
+            showToast(`"${item.word.toUpperCase()}" GUARDADA NAS DESCOBERTAS DO RAFAEL!`);
+            triggerMiniConfetti();
+        }
+
+        function removeDiscovery(wordToRemove) {
+            const list = getDiscoveries().filter(d => d.word !== wordToRemove);
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+            } catch (e) {}
+            renderDiscoveries();
+        }
+
+        function renderDiscoveries() {
+            const list = getDiscoveries();
+            document.getElementById('header-discovery-count').textContent = list.length;
+
+            const grid = document.getElementById('discoveries-grid');
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-8 text-center border-2 border-dashed border-slate-300">
+                        <p class="font-kid font-bold text-xl text-slate-500 uppercase">NENHUMA PALAVRA GUARDADA AINDA. VAMOS EXPLORAR E ADICIONAR!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = list.map(item => `
+                <div class="bg-white rounded-3xl p-5 shadow-lg border-3 border-amber-200 flex flex-col justify-between gap-4 relative">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-3">
+                            <span class="text-5xl">${item.emoji}</span>
+                            <div>
+                                <span class="bg-purple-100 text-purple-800 text-[11px] font-black px-2.5 py-0.5 rounded-full uppercase block w-fit">
+                                    ${item.trick}
+                                </span>
+                                <h4 class="font-kid font-bold text-2xl text-slate-800 uppercase mt-1">${item.word}</h4>
+                            </div>
+                        </div>
+                        <button onclick="removeDiscovery('${item.word}')" class="text-slate-300 hover:text-rose-500 p-1" title="Remover">
+                            <i class="ph-bold ph-trash text-lg"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-2 py-2 bg-slate-50 rounded-2xl p-3">
+                        ${item.syllables.map(s => `
+                            <button onclick="speakPhonetic('${s}')" class="btn-3d bg-white px-3.5 py-2 rounded-xl border-2 border-slate-300 font-kid font-bold text-2xl">
+                                ${formatSyllableHTML(s)}
+                            </button>
+                        `).join('<span class="text-slate-300 font-bold">-</span>')}
+                    </div>
+
+                    <button onclick='speakWordWithSyllables(${JSON.stringify(item.syllables)}, "${item.word}")' class="btn-3d btn-3d-amber bg-amber-400 hover:bg-amber-300 text-indigo-950 font-kid font-bold py-2.5 px-4 rounded-xl uppercase text-sm flex items-center justify-center gap-2">
+                        <i class="ph-fill ph-speaker-high text-xl"></i> OUVIR SÍLABAS E PALAVRA
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // ==========================================
+        // 8. NAVEGAÇÃO ENTRE MÓDULOS E EFEITOS VISUAIS
+        // ==========================================
+        function switchModule(modId) {
+            const sections = ['mod1', 'mod2', 'mod3', 'mod4', 'descobertas'];
+            sections.forEach(s => {
+                const secEl = document.getElementById(`section-${s}`);
+                const tabEl = document.getElementById(`tab-${s}`);
+                if (s === modId) {
+                    secEl.classList.remove('hidden');
+                    if (tabEl) {
+                        tabEl.className = 'nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl font-kid font-bold text-sm sm:text-base uppercase flex items-center gap-2 transition-all bg-white text-indigo-900 shadow-md scale-[1.02]';
+                    }
+                } else {
+                    secEl.classList.add('hidden');
+                    if (tabEl) {
+                        tabEl.className = 'nav-tab flex-shrink-0 px-4 py-2.5 rounded-xl font-kid font-bold text-sm sm:text-base uppercase flex items-center gap-2 transition-all text-white hover:bg-white/15';
+                    }
+                }
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('animate-pop');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Confetes leves em Canvas para celebrar cada descoberta do Rafael
+        function triggerMiniConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const pieces = Array.from({ length: 45 }, () => ({
+                x: window.innerWidth / 2 + (Math.random() - 0.5) * 260,
+                y: window.innerHeight / 2,
+                vx: (Math.random() - 0.5) * 12,
+                vy: -Math.random() * 12 - 4,
+                size: Math.random() * 8 + 5,
+                color: ['#F59E0B', '#8B5CF6', '#EC4899', '#10B981', '#3B82F6'][Math.floor(Math.random() * 5)],
+                gravity: 0.35
+            }));
+
+            let frame = 0;
+            function animateConfetti() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.gravity;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                frame++;
+                if (frame < 55) {
+                    requestAnimationFrame(animateConfetti);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animateConfetti();
+        }
+
+        // Inicialização geral quando a página carrega
+        window.onload = function () {
+            selectHFamily('LH');
+            selectVowelFamily('AR');
+            selectFriendRule('QU');
+            renderChallenge();
+            initCustomBuilder();
+            renderDiscoveries();
+        };
+    </script>
+</body>
+</html>
