@@ -217,9 +217,103 @@
             }
         }
 
+        // --- SISTEMA DE VOZ EM PT-BR (WEB SPEECH API) ---
+        const LETTER_SPEECH_MAP = {
+            'A': 'Á', 'Á': 'Á', 'Â': 'Â', 'Ã': 'Ã', 'À': 'Á',
+            'B': 'Bê',
+            'C': 'Cê', 'Ç': 'Cê cedilha',
+            'D': 'Dê',
+            'E': 'É', 'É': 'É', 'Ê': 'Ê',
+            'F': 'Éfe',
+            'G': 'Gê',
+            'H': 'Agá',
+            'I': 'Í', 'Í': 'Í',
+            'J': 'Jóta',
+            'K': 'Cá',
+            'L': 'Éle',
+            'M': 'Ême',
+            'N': 'Êne',
+            'O': 'Ó', 'Ó': 'Ó', 'Ô': 'Ô', 'Õ': 'Õ',
+            'P': 'Pê',
+            'Q': 'Quê',
+            'R': 'Érre',
+            'S': 'Ésse',
+            'T': 'Tê',
+            'U': 'Ú', 'Ú': 'Ú',
+            'V': 'Vê',
+            'W': 'Dáblio',
+            'X': 'Xis',
+            'Y': 'Ípsilon',
+            'Z': 'Zê'
+        };
+
+        let ptVoice = null;
+        let speechToken = 0;
+
+        function initSpeech() {
+            if (!('speechSynthesis' in window)) return;
+            const loadVoices = () => {
+                const voices = window.speechSynthesis.getVoices();
+                ptVoice = voices.find(v => v.lang === 'pt-BR' && (v.name.includes('Google') || v.name.includes('Luciana') || v.name.includes('Francisca') || v.name.includes('Maria')))
+                       || voices.find(v => v.lang === 'pt-BR')
+                       || voices.find(v => v.lang.startsWith('pt'));
+            };
+            loadVoices();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        function speakText(text, onComplete = null) {
+            speechToken++;
+            const token = speechToken;
+
+            if (!('speechSynthesis' in window)) {
+                if (onComplete) setTimeout(() => {
+                    if (token === speechToken) onComplete();
+                }, 700);
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'pt-BR';
+            if (ptVoice) utter.voice = ptVoice;
+            utter.rate = 0.95;
+            utter.pitch = 1.1;
+
+            let finished = false;
+            const done = () => {
+                if (finished) return;
+                finished = true;
+                if (onComplete && token === speechToken) {
+                    onComplete();
+                }
+            };
+
+            utter.onend = done;
+            utter.onerror = done;
+
+            const fallbackMs = Math.max(1200, text.length * 90 + 600);
+            setTimeout(done, fallbackMs);
+
+            window.speechSynthesis.speak(utter);
+        }
+
+        function speakLetter(letter, onComplete = null) {
+            if (!letter) return;
+            const spoken = LETTER_SPEECH_MAP[letter.toUpperCase()] || letter;
+            speakText(spoken, onComplete);
+        }
+
         // --- UTILITÁRIOS ---
         function sanitizeWord(str) {
             return str.replace(/[^a-zA-ZÀ-ÿ]/g, "").toUpperCase();
+        }
+
+        function baseLetter(ch) {
+            if (!ch) return '';
+            const upper = ch.toUpperCase();
+            if (upper === 'Ç') return 'C';
+            return upper.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         }
 
         // --- GERENCIAMENTO DE MODOS ---
@@ -331,7 +425,12 @@
                             item.used = true;
                             playSound('pop');
                             renderMode1();
-                            checkMode1Complete();
+                            const completed = checkMode1Complete();
+                            if (completed) {
+                                speakLetter(item.letter, () => speakText(`Parabéns! ${currentWord.toLowerCase()}!`));
+                            } else {
+                                speakLetter(item.letter);
+                            }
                         }
                     };
                 }
@@ -349,8 +448,10 @@
                     origin: { y: 0.6 }
                 });
                 document.getElementById('mode1Instruction').textContent = "🎉 PARABÉNS! Você montou direitinho!";
+                return true;
             } else {
                 document.getElementById('mode1Instruction').textContent = "Arraste ou clique nas letras na ordem certa!";
+                return false;
             }
         }
 
@@ -387,13 +488,13 @@
                     charBox.className = "w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-emerald-100 border-2 border-emerald-400 text-emerald-600 flex items-center justify-center text-2xl font-bold shadow-sm";
                     charBox.textContent = currentWord[i];
                 } else if (i === mode2Index) {
-                    // Letra atual a encontrar (brilhando)
-                    charBox.className = "w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-amber-100 border-4 border-amber-400 text-amber-700 flex items-center justify-center text-2xl font-bold shadow-md pulse-soft wiggle";
-                    charBox.textContent = currentWord[i];
+                    // Espaço atual (ainda em branco até ser escolhido)
+                    charBox.className = "w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-amber-50 border-4 border-dashed border-amber-400 flex items-center justify-center text-2xl font-bold shadow-md pulse-soft";
+                    charBox.textContent = "";
                 } else {
-                    // Letras futuras
-                    charBox.className = "w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-slate-50 border-2 border-slate-200 text-slate-400 flex items-center justify-center text-2xl font-bold shadow-inner";
-                    charBox.textContent = currentWord[i];
+                    // Espaços futuros (em branco)
+                    charBox.className = "w-12 h-14 sm:w-14 sm:h-16 rounded-2xl bg-white border-2 border-dashed border-slate-300 flex items-center justify-center text-2xl font-bold shadow-inner";
+                    charBox.textContent = "";
                 }
                 keyboardWordDisplay.appendChild(charBox);
             }
@@ -415,7 +516,7 @@
                 rowDiv.className = "flex justify-center gap-1 sm:gap-2";
                 row.forEach(key => {
                     const keyBtn = document.createElement('button');
-                    let isTarget = (key === targetChar && mode2Index < currentWord.length);
+                    let isTarget = (mode2Index < currentWord.length && baseLetter(key) === baseLetter(targetChar));
                     
                     if (isTarget) {
                         keyBtn.className = "w-9 h-11 sm:w-12 sm:h-14 rounded-xl bg-amber-400 text-amber-900 border-b-4 border-amber-600 font-bold text-lg sm:text-xl shadow-lg pulse-soft wiggle flex items-center justify-center cursor-pointer";
@@ -436,8 +537,9 @@
         }
 
         function handleKeyPress(letter) {
+            if (mode2Index >= currentWord.length) return;
             const targetChar = currentWord[mode2Index];
-            if (letter === targetChar) {
+            if (baseLetter(letter) === baseLetter(targetChar)) {
                 // Acertou a letra atual!
                 playSound('correct');
                 mode2Index++;
@@ -451,6 +553,9 @@
                         spread: 80,
                         origin: { y: 0.6 }
                     });
+                    speakLetter(targetChar, () => speakText(`Parabéns! ${currentWord.toLowerCase()}!`));
+                } else {
+                    speakLetter(targetChar);
                 }
             } else {
                 // Errou a tecla
@@ -461,6 +566,7 @@
 
         // --- SUPORTE AO TECLADO FÍSICO DO COMPUTADOR ---
         window.addEventListener('keydown', (e) => {
+            if (document.activeElement === wordInput) return;
             if (activeMode === 2) {
                 const key = e.key.toUpperCase();
                 if (/^[A-ZÀ-ÿ]$/.test(key)) {
@@ -471,6 +577,7 @@
 
         // --- INICIALIZAÇÃO ---
         window.onload = () => {
+            initSpeech();
             initMode1();
         };
     </script>
