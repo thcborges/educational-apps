@@ -136,10 +136,10 @@
                             [segLine(126, 108, 126, 152)],
                             { color: C_MAIN }
                         ),
-                        // Travessa do meio vira barriguinha redonda embaixo
+                        // Travessa do meio vira barriguinha oval fechada embaixo (4 arcos contínuos de 90°)
                         strokeDef(
-                            [segLine(74, 114, 126, 114), segLine(126, 114, 126, 114)],
-                            [segArc(99, 131, 27, 21, 0, -180, 1)[0], segArc(99, 131, 27, 21, 180, 360, 1)[0]],
+                            [segLine(74, 114, 87, 114), segLine(87, 114, 100, 114), segLine(100, 114, 113, 114), segLine(113, 114, 126, 114)],
+                            segCircle(98, 133, 28, 19, 0),
                             { color: C_MAIN }
                         )
                     ]
@@ -147,17 +147,23 @@
                 caderno: {
                     label: '✏️ CADERNO (REDONDINHO)',
                     strokes: [
-                        // Perna esquerda + travessa dobram para formar a bolinha do "ɑ"
+                        // Perna esquerda dobra formando a bolinha perfeitamente redonda do "ɑ"
                         strokeDef(
-                            [segLine(100, 36, 64, 152), segLine(64, 152, 74, 116), segLine(74, 116, 126, 116)],
-                            [segArc(95, 120, 30, 32, 0, 180, 2)[0], segArc(95, 120, 30, 32, 180, 360, 2)[0], segArc(95, 120, 30, 32, 0, 0, 1)[0]],
+                            [segLine(100, 36, 90.5, 65), segLine(90.5, 65, 81, 94), segLine(81, 94, 71.5, 123), segLine(71.5, 123, 62, 152)],
+                            segCircle(95, 120, 30, 32, -90),
                             { color: C_MAIN }
                         ),
                         // Perna direita vira a haste/rabinho direito do "ɑ"
                         strokeDef(
-                            [segLine(100, 36, 136, 152)],
+                            [segLine(100, 36, 138, 152)],
                             [segLine(125, 88, 125, 152)],
                             { color: C_NEW }
+                        ),
+                        // Travessa do A some suavemente durante a transformação
+                        strokeDef(
+                            [segLine(74, 114, 126, 114)],
+                            [segLine(95, 120, 95, 120)],
+                            { color: C_FADE, fromOpacity: 1, toOpacity: 0 }
                         )
                     ]
                 }
@@ -204,10 +210,10 @@
             strokes: [
                 // Pauzinho vai para o lado direito
                 strokeDef([segLine(70, 36, 70, 152)], [segLine(128, 36, 128, 152)], { color: C_MAIN }),
-                // Barriga encolhe para a linha do meio e gira para a esquerda!
+                // Barriga encolhe para a linha do meio e gira para a esquerda (espelho exato de b)
                 strokeDef(
-                    segArc(70, 94, 62, 58, -90, 90, 2),
-                    segArc(128, 120, 58, 32, -90, -270, 2),
+                    [segLine(70, 36, 92, 36), ...segArc(92, 94, 42, 58, -90, 90, 2), segLine(92, 152, 70, 152)],
+                    [segLine(128, 88, 98, 88), ...segArc(98, 120, 32, 32, -90, -270, 2), segLine(98, 152, 128, 152)],
                     { color: C_NEW }
                 )
             ]
@@ -288,6 +294,12 @@
                             [segLine(134, 52, 134, 52)],
                             [segLine(116, 94, 134, 88)],
                             { color: C_NEW, fromOpacity: 0, toOpacity: 1 }
+                        ),
+                        // Pescoço curvado conectando a bolinha de cima à de baixo
+                        strokeDef(
+                            [segLine(80, 120, 80, 120)],
+                            [segCurve(80, 120, 66, 134, 68, 144, 78, 150)],
+                            { color: C_NEW, fromOpacity: 0, toOpacity: 1 }
                         )
                     ]
                 }
@@ -367,12 +379,13 @@
             exampleWord: 'MINHOCA', exampleEmoji: '🪱',
             confusables: ['N', 'W', 'H', 'U'],
             strokes: [
+                strokeDef([segLine(46, 152, 46, 36)], [segLine(46, 152, 46, 88)], { color: C_MAIN }),
                 strokeDef(
-                    [segLine(46, 152, 46, 36), segLine(46, 36, 100, 116), segLine(100, 116, 154, 36), segLine(154, 36, 154, 152)],
-                    [segLine(46, 152, 46, 90), ...segArc(73, 114, 27, 24, 180, 360, 1), ...segArc(127, 114, 27, 24, 180, 360, 1), segLine(154, 114, 154, 152)],
+                    [segLine(46, 36, 73, 76), segLine(73, 76, 100, 116), segLine(100, 116, 127, 76), segLine(127, 76, 154, 36), segLine(154, 36, 154, 152)],
+                    [...segArc(73, 112, 27, 24, 180, 360, 2), ...segArc(127, 112, 27, 24, 180, 360, 2), segLine(154, 112, 154, 152)],
                     { color: C_MAIN }
                 ),
-                strokeDef([segLine(100, 116, 100, 116)], [segLine(100, 114, 100, 152)], { color: C_NEW, fromOpacity: 0, toOpacity: 1 })
+                strokeDef([segLine(100, 116, 100, 116)], [segLine(100, 112, 100, 152)], { color: C_NEW, fromOpacity: 0, toOpacity: 1 })
             ]
         },
         N: {
@@ -382,9 +395,10 @@
             exampleWord: 'NINHO', exampleEmoji: '🪺',
             confusables: ['M', 'H', 'U', 'R'],
             strokes: [
+                strokeDef([segLine(68, 152, 68, 36)], [segLine(68, 152, 68, 88)], { color: C_MAIN }),
                 strokeDef(
-                    [segLine(68, 152, 68, 36), segLine(68, 36, 132, 152), segLine(132, 152, 132, 36)],
-                    [segLine(68, 152, 68, 88), ...segArc(100, 118, 32, 30, 180, 360, 1), segLine(132, 118, 132, 152)],
+                    [segLine(68, 36, 100, 94), segLine(100, 94, 132, 152), segLine(132, 152, 132, 36)],
+                    [...segArc(100, 116, 32, 28, 180, 360, 2), segLine(132, 116, 132, 152)],
                     { color: C_MAIN }
                 )
             ]
@@ -435,7 +449,7 @@
                 strokeDef([segLine(74, 36, 74, 152)], [segLine(78, 88, 78, 152)], { color: C_MAIN }),
                 strokeDef(
                     [segLine(74, 36, 106, 36), ...segArc(106, 65, 28, 29, -90, 90, 2)],
-                    [...segArc(110, 120, 32, 30, 180, 290, 2), segLine(122, 92, 122, 92)],
+                    [...segArc(110, 118, 32, 30, 180, 270, 2), segLine(110, 88, 126, 88)],
                     { color: C_NEW }
                 ),
                 strokeDef([segLine(96, 94, 134, 152)], [segLine(96, 120, 96, 120)], { color: C_FADE, fromOpacity: 1, toOpacity: 0 })
