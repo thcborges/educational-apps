@@ -26,6 +26,7 @@ Sempre que o pai relatar avanços, dificuldades ou novos interesses — ou quand
 - [`maquina_das_letras_minusculas_do_rafael.html`](maquina_das_letras_minusculas_do_rafael.html) — **Máquina das Letras Minúsculas do Rafael:** transformação animada em SVG (`A → a / ɑ` e todas as 26 letras) com controle deslizante manual, câmera lenta, variantes de **caderno** e **livro** (incluindo `a/ɑ` e `g`), *Guarda-Roupa* com 4 fontes reais (`Andika`, `Merriweather`, `Roboto`, `Fredoka`), destaque especial para espelhadas (`b/d/p/q` e `I/l`) e 3 jogos randomizados sem repetição (*Caça ao Disfarce*, *Par Perfeito* `A ↔ a` e *Palavras em Minúscula* com transformador + leitura de livro). Motor em `./assets/rafael_minusculas.js` reutilizando `./assets/rafael_banco_palavras.js`.
 - [`aprenda_a_escrever_com_a_isabela.html`](aprenda_a_escrever_com_a_isabela.html) — **Aprenda a Escrever com a Isabela:** modos *Monte o Nome* (letras embaralhadas) e *Jogo do Teclado* (virtual e físico, destacando a letra alvo e mantendo os espaços em branco até cada acerto), com narração do nome das letras em `pt-BR` e campo para configurar a palavra (padrão `ISABELA`).
 - [`aventura_dos_n_meros_da_isabela.html`](aventura_dos_n_meros_da_isabela.html) — **Aventura dos Números da Isabela:** modos *Contar e Achar*, *Caça ao Número* e *Explorar 0 a 10*, além de *Área dos Pais* discreta para escolher os números ativos e alternar a pista visual.
+- **Arquivos auxiliares do site:** [`favicon.svg`](favicon.svg) (e versões `.ico`/`.png` + `apple-touch-icon.png`), [`robots.txt`](robots.txt) e [`sitemap.xml`](sitemap.xml).
 
 ### Próximas evoluções planejadas (executar somente quando o pai solicitar)
 
@@ -41,6 +42,7 @@ As regras abaixo consolidam os padrões já adotados nas 3 páginas atuais e dev
 - **100% compatível com GitHub Pages:** HTML5 estático (`<html lang="pt-BR">`, `viewport` responsivo), sem backend e sem etapa obrigatória de build.
 - **Estilização:** **Tailwind CSS** via CDN + bloco `<style>` interno enxuto para animações (`@keyframes`) e classes de relevo tátil (ex.: `.btn-3d`).
 - **Caminhos sempre relativos:** use `./arquivo.html` ou `./assets/...`, nunca caminhos absolutos iniciando com `/` (que quebram sob `/educational-apps/`).
+- **Favicons e SEO básico:** inclua as tags de favicon (`./favicon.svg`, `./favicon-32x32.png`, `./favicon-16x16.png`, `./favicon-96x96.png`, `./favicon.ico` e `./apple-touch-icon.png`) no `<head>` de toda nova página HTML e atualize [`sitemap.xml`](sitemap.xml).
 - **Sem imagens externas frágeis:** priorize SVGs inline (como os mascotes e bichinhos da Isabela), emojis em escala grande e/ou ícones leves via CDN (como Phosphor Icons no app do Rafael).
 - **Toque limpo:** aplique `user-select: none` e `-webkit-tap-highlight-color: transparent` no `body` para evitar seleção acidental em tablets e celulares (mantendo campos `<input>`/`<textarea>` editáveis normalmente).
 
